@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+data/
+screenshots/
+docs/eli5-*.html
+.DS_Store
+uv.lock.bak
