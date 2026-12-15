@@ -4,7 +4,9 @@ Four AI examiners mark a student essay against your marking key, one per dimensi
 
 It runs on your own computer, with your own Anthropic API key. Your students' work is stored only on your computer.
 
-![The agent office during the round-table debate](docs/images/office.png)
+![The agent office: the Master Teacher chairs while the examiners argue at the round table](docs/images/office.png)
+
+![The marking desk: the proposed grade circled in red, one row per part of the key](docs/images/desk.png)
 
 ## What you get for each essay
 
@@ -64,8 +66,8 @@ Grading one essay makes about 16 calls to Claude (more if you send it back). Che
 ## Using it
 
 1. **Marking desk** (http://localhost:8000): upload the topic and the essay as Word files (`.docx`; type up handwritten essays first), give a student ID, and choose the language of the feedback.
-2. **Agent office** (http://localhost:8000/office): watch the examiners work at their desks, then debate at the round table. When they agree, a yellow **!** appears: the decision is yours.
-3. Back on the marking desk: open **Look closer before you decide** to read the report, notes, debate, audit log or original essay, then **Approve**, **Change scores**, or **Send back with feedback** (the table debates again with your comments).
+2. **The agent office** is at the top of the marking desk: watch the examiners work at their desks, then debate at the round table. When they agree, a yellow **!** appears: click it to open the essay. (http://localhost:8000/office shows the office full screen.)
+3. On the essay's sheet: the proposed grade is circled in red, with one row per part of the key. Open **Look closer before you decide** to read the report, notes, debate, audit log or original essay, then **Approve**, **Change scores**, or **Send back with feedback** (the table debates again with your comments).
 4. After approval, the essay is added to `data/progress.xlsx` and all files are packed into `data/packages/`.
 
 If the topic says how long the essay must be (for example "Write 140 - 190 words"), essays below the minimum are refused before marking.
