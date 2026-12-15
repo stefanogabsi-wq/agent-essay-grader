@@ -147,7 +147,7 @@ h1{{margin:0;font-size:30px;font-weight:800;letter-spacing:-.015em}}.sub{{color:
 .n{{text-align:right;font-weight:800}}.back{{display:inline-block;margin-bottom:14px;font-weight:700;color:#2340B8;text-underline-offset:4px}}.box{{border-top:1px solid #D9DEE6;padding:16px 0 0;margin-top:20px}}.box p,.box li{{font-family:Newsreader,Georgia,serif;font-size:17px;max-width:68ch}}
 @media(max-width:700px){{.top{{grid-template-columns:1fr}}}}
 @media(max-width:600px){{.row{{grid-template-columns:1fr 50px}}.row .bar{{grid-column:1/-1;order:3}}}}</style></head><body>
-<a class="back" id="back" href="/" hidden>Main page</a>
+<a class="back" id="back" href="/" hidden>Marking desk</a>
 <script>if(window.self===window.top&&location.protocol.startsWith('http'))document.getElementById('back').hidden=false;</script>
 <h1>{html.escape(review.get("headline", "Grade proposal"))}</h1>
 <div class="sub">Student {html.escape(student_id)}, {(date or datetime.now()):%d %b %Y}</div>

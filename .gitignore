@@ -6,3 +6,5 @@ screenshots/
 docs/eli5-*.html
 .DS_Store
 uv.lock.bak
+prototypes/
+.claude/

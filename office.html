@@ -64,6 +64,9 @@ textarea{width:100%;min-height:84px;font:16px/1.45 var(--read);border:1.5px soli
 @media(max-width:640px){.stage{overflow-x:auto;padding-inline:10px}.room{width:620px;max-width:none;min-width:0}.plate span{display:none}}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:46vh;border-left:0;border-top:1px solid var(--rule)}.tag .task{display:none}.bub{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.badge.need{animation:none}}
+/* embedded at the top of the marking desk: the room sits on the desk, centred */
+.embed body{background:transparent}.embed .top,.embed aside{display:none}.embed .wrap{display:block;min-height:0}.embed .stage{padding:0 0 2px}.embed .room{max-width:780px;min-width:0;margin:0 auto}.embed .legend{max-width:780px;margin:8px auto 0;justify-content:center;color:#4F5765}
+@media(max-width:640px){.embed .stage{padding:0}.embed .legend{display:none}}
 </style>
 </head>
 <body>
@@ -78,6 +81,8 @@ textarea{width:100%;min-height:84px;font:16px/1.45 var(--read);border:1.5px soli
 <dialog id="dlg"></dialog>
 <script>
 {
+const EMBED=new URLSearchParams(location.search).has('embed')&&window.self!==window.top;
+if(EMBED){document.documentElement.classList.add('embed');addEventListener('DOMContentLoaded',()=>{const w=document.querySelector('.wrap');new ResizeObserver(()=>parent.postMessage({type:'embedHeight',h:w.scrollHeight},location.origin)).observe(w)})}
 const T=32,LW=704,LH=480;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),room=document.getElementById('room'),ov=document.getElementById('ov');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -304,6 +309,7 @@ cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/k,y=(e.clientY-r.top)/k;
   cv.style.cursor=Object.values(agents).some(a=>Math.abs(x-a.pos.x)<14&&y>a.pos.y-54&&y<a.pos.y+6)?'pointer':'default'});
 function openAgent(a){
+  if(EMBED&&a.state==='waiting'&&a.run){parent.postMessage({type:'openRun',run_id:a.run},location.origin);return} // the marking desk shows that essay
   if(a.state!=='waiting'||!a.payload){dlg.innerHTML=`<h3>${esc(a.name)}</h3><p>${esc({working:'Working',idle:'Idle',done:'Finished',error:'Stopped with an error',waiting:'Waiting'}[a.state]||a.state)}${a.task?`: ${esc(a.task)}`:''}</p><div class="row"><button class="out" id="x">Close</button></div>`;
     dlg.showModal();dlg.querySelector('#x').onclick=()=>dlg.close();return}
   const p=a.payload,pr=p.proposal||{},g=+pr['Grade (1-6)'],run=encodeURIComponent(a.run),D=[['Content','Content'],['Communicative Achievement','Communicative'],['Organisation','Organisation'],['Language','Language']];
@@ -323,7 +329,7 @@ function openAgent(a){
 }
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 connect();loop();
-fetch('/api/info').then(r=>r.json()).then(i=>{if(!i.demo)return;const d=document.createElement('p');d.className='demo';d.setAttribute('role','status');
+if(!EMBED)fetch('/api/info').then(r=>r.json()).then(i=>{if(!i.demo)return;const d=document.createElement('p');d.className='demo';d.setAttribute('role','status');
   d.innerHTML='<b>Demo marking.</b> Scores come from simple rules, not AI. For real grading, put your Anthropic API key in the <code>.env</code> file and restart (see the README).';
   document.querySelector('header').after(d)}).catch(()=>{});
 {const st=room.parentElement;if(st.scrollWidth>st.clientWidth)st.scrollLeft=(st.scrollWidth-st.clientWidth)*TB.cx/LW*0.9}

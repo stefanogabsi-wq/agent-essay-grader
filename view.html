@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F6F8;--card:#FFFFFF;--ink:#1F2A44;--soft:#6B7280;--line:#D9DEE6;--pen:#C8102E;--ok:#2E7D4F;--warn:#B7791F;--blue:#2340B8;--code:#EEF1F5;
+:root{--bg:#D7DCE2;--sheet:#FFFFFF;--card:#FFFFFF;--ink:#1F2A44;--soft:#6B7280;--line:#D9DEE6;--pen:#C8102E;--ok:#2E7D4F;--warn:#B7791F;--blue:#2340B8;--code:#EEF1F5;
 --ui:"Schibsted Grotesk",system-ui,sans-serif;--read:"Newsreader",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui)}a{color:var(--blue)}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--ink);padding:12px max(3vw,14px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(3vw,14px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .topicline{font-family:var(--read);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3A4560}
 h1{margin:0;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em}.sub{color:var(--soft);font-size:14px}
 button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
@@ -20,12 +20,12 @@ a.btn{font-weight:700;color:var(--blue);text-decoration:underline;text-underline
 a.btn.primary{background:var(--ink);color:#fff;text-decoration:none;border-radius:8px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center}
 a.btn.primary:hover{background:var(--blue)}a.btn[aria-disabled=true]{opacity:.35;pointer-events:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-nav{display:flex;gap:26px;overflow-x:auto;padding:0 max(3vw,14px);border-bottom:1px solid var(--line);background:var(--card)}
-nav a{flex:none;text-decoration:none;color:var(--soft);font-weight:700;padding:14px 0 11px;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
+nav{display:flex;gap:26px;overflow-x:auto;padding:0 max(3vw,14px);border-bottom:1px solid #B8C0CA;background:var(--bg)}
+nav a{flex:none;text-decoration:none;color:#4F5765;font-weight:700;padding:14px 0 11px;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
 nav a:hover{color:var(--ink)}
 nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 main{max-width:1160px;margin:0 auto;padding:20px max(3vw,14px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}h2{font-size:22px;letter-spacing:-.01em}
+.card{background:var(--card);border:0;border-radius:2px;padding:26px 30px;margin-bottom:22px;box-shadow:0 1px 2px #1F2A4422,0 12px 30px #1F2A4420}h2{font:600 26px/1.25 var(--read);letter-spacing:-.01em}
 .grade{font-size:30px;font-weight:800}
 iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 iframe.rep{display:block;height:600px}
@@ -70,14 +70,14 @@ details summary{cursor:pointer;color:var(--blue);font-weight:700}pre{background:
 .demo{background:#FFF4D6;border-bottom:1px solid #E8C860;color:#1F2A44;padding:10px max(2vw,14px);font-size:15px}.demo b{font-weight:800}
 .brand{display:block;font-size:13px;font-weight:700;color:var(--soft);letter-spacing:0;text-decoration:none;margin-bottom:1px}.brand:hover{color:var(--blue,#2340B8)}
 
-.embed header,.embed #tabs{display:none}.embed body{background:var(--sheet,#fff)}.embed main{padding:14px 16px;max-width:none}.embed .card{border:0;padding:0 0 18px;border-radius:0;border-bottom:1px solid var(--line);background:none}.embed .card:last-child{border-bottom:0}
+.embed header,.embed #tabs{display:none}.embed body{background:var(--sheet,#fff)}.embed main{padding:14px 16px;max-width:none}.embed .card{border:0;box-shadow:none;padding:0 0 18px;border-radius:0;border-bottom:1px solid var(--line);background:none}.embed .card:last-child{border-bottom:0}
 @media(max-width:600px){.stage{height:560px}.tbl{left:12%;width:76%;top:30%;height:40%}.say{left:17%;width:66%;top:33%;height:34%}.say .txt{-webkit-line-clamp:6;font-size:13px}.seat{width:24%}.seat .nm{font-size:12px}}
 @media(max-width:760px){.notes{grid-template-columns:1fr}.turn{grid-template-columns:1fr;gap:2px}header{grid-template-columns:auto minmax(0,1fr)}header .exp{grid-column:1/-1;justify-self:end}}
 </style>
 </head>
 <body>
 <header>
-<a class="btn" id="back" href="/">Main page</a>
+<a class="btn" id="back" href="/">Marking desk</a>
 <div><a class="brand" href="/">Agent Essay Grader</a><h1 id="title">Loading…</h1><div class="topicline" id="topicline"></div><div class="sub" id="subtitle"></div></div>
 <a class="btn primary exp" id="export" href="#" aria-disabled="true">Export</a>
 </header>
