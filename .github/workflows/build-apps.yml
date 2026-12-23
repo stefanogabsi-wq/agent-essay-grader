@@ -28,6 +28,9 @@ jobs:
           - os: macos-latest
             label: macOS
             zip: Agent-Essay-Grader-macOS.zip
+          - os: macos-15-intel   # Macs from before the Apple chip
+            label: macOS Intel
+            zip: Agent-Essay-Grader-macOS-Intel.zip
           - os: windows-latest
             label: Windows
             zip: Agent-Essay-Grader-Windows.zip

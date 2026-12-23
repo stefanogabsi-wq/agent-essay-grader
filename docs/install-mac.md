@@ -20,6 +20,7 @@ There are two ways to install. Pick one.
 
 1. Open the download page: https://github.com/stefanogabsi-wq/agent-essay-grader/releases/latest
 2. Under **Assets**, click **Agent-Essay-Grader-macOS.zip**.
+   Is your Mac from 2020 or earlier? Click the Apple menu, then **About This Mac**. If it says **Intel**, take **Agent-Essay-Grader-macOS-Intel.zip** instead.
    If you do not see this file on the page, use Way B.
 3. Wait until the download is finished.
 
@@ -28,7 +29,7 @@ There are two ways to install. Pick one.
 ### 2. Unzip it and move it to Applications
 
 1. Open your **Downloads** folder.
-2. Double-click **Agent-Essay-Grader-macOS.zip**. A new item appears: **Agent Essay Grader**.
+2. Double-click the zip file. A new item appears: **Agent Essay Grader**.
 3. Drag **Agent Essay Grader** into your **Applications** folder.
 
 <!-- picture: dragging the app icon onto Applications in the Finder sidebar -->
@@ -157,6 +158,6 @@ Check that this is allowed at your school.
   Open the app **Terminal**, type `bash ` (with a space), drag **Start Essay Grader.command** into the window, and press Return.
 - **The browser shows "This site can't be reached".** Wait 10 seconds and reload the page. The first start can be slow.
 - **The app says it is in demo mode.** No AI key is set. Open the **Settings** page in the app and paste your key.
-- **The app does not open on an older Intel Mac.** Use Way B, the start file. It works on every Mac with macOS 11 or newer.
+- **The app does not open on an older Mac.** If **About This Mac** says **Intel**, download **Agent-Essay-Grader-macOS-Intel.zip**. If that does not open either, use Way B, the start file.
 - **Still stuck?** Look at the file **app.log** in *Library > Application Support > Agent Essay Grader*.
   It lists what the app did. If you ask someone for help, check it first: it can contain student IDs.

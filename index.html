@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/static/i18n/i18n.js" onerror="addEventListener('DOMContentLoaded',()=>{document.body.textContent='Agent Essay Grader was updated. Please stop it and start it again.'})"></script>
 <title data-i18n="desk.pageTitle">Marking desk – Agent Essay Grader</title>
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
@@ -42,8 +43,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;background:var(--side);border-right:1px solid var(--line);padding:10px 8px;overflow-y:auto;font-size:14px}
 .ws{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:600;text-decoration:none;color:var(--ink);border-radius:var(--r)}
 .ws:hover{background:var(--hover)}
-.mark{width:22px;height:22px;flex:none;border-radius:5px;background:var(--ink);display:grid;place-items:center}
-.mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.mark{width:24px;height:24px;flex:none}
 .sitem{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font-weight:500;font-size:14px;text-decoration:none;text-align:left}
 .sitem:hover{background:var(--hover);color:var(--ink)}
 .sitem[aria-current=page],.sitem[aria-current=true]{background:var(--active);color:var(--ink)}
@@ -236,7 +236,7 @@ dialog h3{margin:0 0 6px;font-size:17px;font-weight:600}
 <body>
 <div class="app">
 <aside class="side" id="side" aria-label="Sidebar" data-i18n-attr="aria-label:common.sidebar">
- <a class="ws" href="/"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8.6 2.4C4.6 2 2 4.3 2.2 7.6c.2 3.6 3.4 5.6 6.4 5.4 3.4-.2 5.4-2.6 5.2-5.4C13.6 4.4 11 2.2 7.4 2.6"/></svg></span><span data-i18n="common.product">Agent Essay Grader</span></a>
+ <a class="ws" href="/"><img class="mark" src="/static/logo.svg" alt=""><span data-i18n="common.product">Agent Essay Grader</span></a>
  <button class="sitem newb" id="newBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span data-i18n="common.newEssay">New essay</span></button>
  <button class="sitem newb" id="newExamBtn" style="margin-top:-6px"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 2H14v6.5H2zM8 8v3.5M6.2 9.8h3.6"/></svg><span data-i18n="exam.new">New exam</span></button>
  <nav aria-label="Pages" data-i18n-attr="aria-label:common.pages" style="display:grid;gap:1px">

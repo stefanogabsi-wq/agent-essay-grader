@@ -1,3 +1,5 @@
+<img src="static/logo.svg" width="72" alt="Agent Essay Grader logo: an open book with a red pen">
+
 # Agent Essay Grader
 
 Four AI examiners mark a student essay against your marking key, one per part of the key. In the key that comes with the app, the parts are Content, Communicative Achievement, Organisation and Language. The examiners present their bands at a round table, a Master Teacher chairs a short debate and proposes a grade, and **you approve it, change it, or send it back** with feedback. You can watch the whole thing happen in a small pixel-art office.
