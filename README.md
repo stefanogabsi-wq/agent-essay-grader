@@ -26,23 +26,10 @@ The pictures of the marking desk, notes, report and audit log on this page come 
 
 ## Install it
 
-You do not need to know how to code. Follow the guide for your computer:
+You do not need to know how to code. You need an AI agent that can work on your computer, such as [Claude Code](https://claude.com/claude-code), Cursor or Codex.
 
-- [Install on a Mac](docs/install-mac.md)
-- [Install on Windows](docs/install-windows.md)
-
-Each guide shows two ways. Both start with a double-click:
-
-- **The ready-made app** (easiest): download it from the [releases page](https://github.com/stefanogabsi-wq/agent-essay-grader/releases/latest), unzip it and open it.
-- **The start file**: click the green **Code** button on this page, then **Download ZIP**, unzip it and double-click **Start Essay Grader**. Use this if the releases page has no download for you yet, or if the ready-made app does not open.
-
-The first time, your computer warns you that it does not know the app, because the app is not signed by Apple or Microsoft. The guides show what to click.
-
-Your essays, notes, reports and grades are saved in the folder **Agent Essay Grader** inside your **Documents** folder.
-
-### If you get stuck: ask your AI agent
-
-If you use an AI agent that can work on your computer, such as [Claude Code](https://claude.com/claude-code), Cursor or Codex, open it in an empty folder and paste this:
+1. Open the AI agent in an empty folder.
+2. Paste the text below. Your browser opens with the app when it is ready.
 
 ```text
 Set up and start the Agent Essay Grader for me from https://github.com/stefanogabsi-wq/agent-essay-grader
@@ -55,6 +42,8 @@ Set up and start the Agent Essay Grader for me from https://github.com/stefanoga
    If I have no key yet, tell me I can try demo mode.
 Explain each step in one plain sentence; I am a teacher, not a programmer.
 ```
+
+Your essays, notes, reports and grades are saved in the folder **Agent Essay Grader** inside your **Documents** folder. To start the app again later, ask your AI agent to start it.
 
 ## Choose your AI provider and add your key
 
@@ -130,7 +119,7 @@ Before you mark real student work, read [Privacy and school use](docs/privacy.md
 
 ## Help
 
-- **Something does not work?** Look at the end of the install guide for [Mac](docs/install-mac.md#if-something-goes-wrong) or [Windows](docs/install-windows.md#if-something-goes-wrong). If the AI does not answer, press **Test the key** in **Settings**: it says what is wrong.
+- **Something does not work?** Tell your AI agent what you see on the screen, without copying student text or your key into the chat. If the AI does not answer, press **Test the key** in **Settings**: it says what is wrong.
 - **Still stuck?** Open an [issue](https://github.com/stefanogabsi-wq/agent-essay-grader/issues). Issues are public. Never send your key, a student's name or a real essay.
 
 ## For developers
@@ -142,7 +131,7 @@ uv run office_server.py     # starts the app and opens http://localhost:8000
 uv run check_key.py         # optional: tests the key in .env with one tiny call, without printing it
 ```
 
-Started this way, the app keeps its files in `data/` and its settings in `.env`, both inside the repository folder and both ignored by Git. (The ready-made app and the start file use your Documents folder and a private settings folder instead.) The settings page writes `.env` for you; [`.env.example`](.env.example) lists every setting. Set `ESSAY_DEMO=1` to force demo mode.
+Started this way, the app keeps its files in `data/` and its settings in `.env`, both inside the repository folder and both ignored by Git. (The install text above uses your Documents folder and a private settings folder instead.) The settings page writes `.env` for you; [`.env.example`](.env.example) lists every setting. Set `ESSAY_DEMO=1` to force demo mode.
 
 The app is a [LangGraph](https://github.com/langchain-ai/langgraph) workflow with a FastAPI server:
 
@@ -164,7 +153,7 @@ Every run is saved in `checkpoints.sqlite`, so an essay waiting for your decisio
 | `documents.py` | The Word, HTML, Excel and zip files |
 | `office_server.py` | The web server |
 | `index.html`, `office.html`, `view.html`, `settings.html`, `key.html`, `static/i18n/` | The pages and their translations |
-| `packaging/` | The launcher and the ready-made apps ([notes for maintainers](packaging/README.md)) |
+| `packaging/` | The launcher, and the build of the double-click apps (not offered for download at the moment) ([notes for maintainers](packaging/README.md)) |
 
 ## Licence
 

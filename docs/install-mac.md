@@ -1,5 +1,7 @@
 # Install Agent Essay Grader on a Mac
 
+> **Not offered at the moment.** The double-click app is not available for download, because computers warn about it when it is opened. Use the [install steps in the README](../README.md#install-it) instead.
+
 This guide is for teachers. You do not need to know how to code.
 It takes about 10 minutes the first time.
 
