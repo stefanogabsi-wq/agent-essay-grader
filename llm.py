@@ -1,7 +1,10 @@
-"""Claude calls with structured outputs, plus an offline demo mode.
+"""AI calls with structured outputs, plus an offline demo mode.
 
-Demo mode (no API cost) is on when ESSAY_DEMO=1, or when no ANTHROPIC_API_KEY /
-ANTHROPIC_AUTH_TOKEN / `ant auth login` profile is found.
+The provider (Anthropic, OpenAI, Google Gemini, Mistral or Azure OpenAI) and the model come from the
+settings in .env (see providers.py and settings_store.py) and are read on every call, so a change saved
+from the settings page applies without a restart.
+
+Demo mode (no AI, no cost) is on when ESSAY_DEMO=1, or when the selected provider has no key.
 """
 from __future__ import annotations
 
@@ -15,9 +18,14 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-def load_env_file(path: Path = Path(__file__).parent / ".env") -> None:
-    """Read ANTHROPIC_API_KEY (and other KEY=value lines) from the local .env file.
+import providers
+import settings_store
+
+
+def load_env_file(path: Path | None = None) -> None:
+    """Read the API keys and other KEY=value lines from the local .env file.
     The file wins over the shell, so a stale key or token in the Terminal cannot shadow it."""
+    path = path or settings_store.ENV_PATH
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -26,6 +34,8 @@ def load_env_file(path: Path = Path(__file__).parent / ".env") -> None:
             continue
         k, v = line.split("=", 1)
         k, v = k.strip(), v.strip().strip('"').strip("'").strip("\u201c\u201d\u2018\u2019").strip()
+        if k.startswith("export "):
+            k = k[len("export "):].strip()
         if v:
             os.environ[k] = v
             if k == "ANTHROPIC_API_KEY":
@@ -34,7 +44,25 @@ def load_env_file(path: Path = Path(__file__).parent / ".env") -> None:
 
 load_env_file()
 
-MODEL = os.environ.get("ESSAY_MODEL", "claude-opus-5-5")
+
+def current_model() -> str:
+    """Model id the agents use right now (for Azure: the deployment name)."""
+    return providers.resolve().model
+
+
+def current_provider() -> str:
+    return providers.current_provider()
+
+
+def __getattr__(name: str):
+    # llm.MODEL / llm.PROVIDER stay available for office_server.py and check_key.py, but follow the live settings.
+    if name == "MODEL":
+        return current_model()
+    if name == "PROVIDER":
+        return current_provider()
+    raise AttributeError(f"module 'llm' has no attribute {name!r}")
+
+
 # Language the agents write their feedback in. Default from .env, chosen per essay on the upload form.
 DEFAULT_LANGUAGE = os.environ.get("FEEDBACK_LANGUAGE", "English")
 LANGUAGE: contextvars.ContextVar[str] = contextvars.ContextVar("language", default=DEFAULT_LANGUAGE)
@@ -97,23 +125,30 @@ class VizReview(BaseModel):
 
 # ---------- mode ----------
 def demo_mode() -> bool:
-    if os.environ.get("ESSAY_DEMO") == "1":
-        return True
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return False
-    return not (Path.home() / ".config" / "anthropic").exists()
+    """Demo when ESSAY_DEMO=1 or the selected provider has no key (Azure: key, endpoint and deployment)."""
+    return providers.demo_reason() is not None
 
 
-_client = None
+def demo_reason() -> str | None:
+    return providers.demo_reason()
 
 
-def _get_client():
-    global _client
-    if _client is None:
-        import anthropic
+_adapter = None
+_adapter_fp: tuple | None = None
 
-        _client = anthropic.AsyncAnthropic()
-    return _client
+
+def _get_adapter():
+    """One client per settings combination: a new key or provider saved from the settings page makes a new one."""
+    global _adapter, _adapter_fp
+    sel = providers.resolve()
+    if _adapter is None or _adapter_fp != sel.fingerprint():
+        _adapter, _adapter_fp = providers.make_adapter(sel), sel.fingerprint()
+    return _adapter
+
+
+def reset_client() -> None:
+    global _adapter, _adapter_fp
+    _adapter, _adapter_fp = None, None
 
 
 async def announce(agent: str, task: str) -> None:
@@ -153,24 +188,15 @@ async def ask(agent: str, task: str, system: str, user: str, schema: type[T],
     if demo_mode():
         await asyncio.sleep(random.uniform(1.2, 3.0))  # so the office view has something to show
         return demo()
-    client = _get_client()
+    adapter = _get_adapter()
     lang = LANGUAGE.get()
     if lang.strip().lower() != "english":
         system += (f"\n\nWrite all your own text (comments, remarks, questions, reasons, advice) in {lang}. "
                    "Anything quoted from the essay stays exactly as the student wrote it.")
-    resp = await client.beta.messages.parse(
-        model=MODEL,
-        max_tokens=16000,
-        system=system,
-        messages=[{"role": "user", "content": user}],
-        output_format=schema,
-        output_config={"effort": effort},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    )
-    if resp.stop_reason == "refusal" or resp.parsed_output is None:
-        raise RuntimeError(f"{agent}: model returned no usable output (stop_reason={resp.stop_reason})")
-    return resp.parsed_output
+    try:
+        return await adapter.parse(system, user, schema, effort=effort, max_tokens=16000)
+    except providers.NoUsableOutput as e:
+        raise RuntimeError(f"{agent}: {e}") from e
 
 
 # ---------- demo helpers: cheap heuristics so the whole flow runs offline ----------

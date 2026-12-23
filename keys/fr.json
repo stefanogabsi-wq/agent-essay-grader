@@ -1,0 +1,66 @@
+{
+  "name": "Texte argumentatif secondaire II (français)",
+  "language": "Français",
+  "credit": "Rédigé pour cette application, d'après des critères courants pour l'expression écrite en français dans les écoles suisses du secondaire II (français langue seconde, environ B1-B2). Ce n'est pas une grille officielle d'un canton ou d'une école : adaptez-la à vos propres critères.",
+  "about": "Point de départ à adapter : quatre critères, notés de 0 à 5. Adaptez les descripteurs, la pondération et la phrase sur les élèves à votre classe et à votre école.",
+  "learner": "L'auteur ou l'autrice est un élève d'une école suisse du secondaire II qui apprend le français comme langue seconde (niveau visé B1-B2) et rédige un texte argumentatif.",
+  "rounding": "half",
+  "dimensions": [
+    {
+      "id": "content",
+      "label": "Contenu",
+      "description": "Respect de la consigne, pertinence et développement des idées, arguments et exemples.",
+      "weight": 25,
+      "bands": {
+        "5": "La consigne est entièrement respectée. Les idées sont pertinentes, bien développées et illustrées par des exemples précis ; le lecteur est pleinement informé.",
+        "4": "La consigne est respectée dans tous ses éléments. Les idées sont pertinentes et en général développées ; quelques répétitions ou digressions mineures.",
+        "3": "La consigne est globalement respectée. Les idées sont peu développées ; un élément important de la consigne peut manquer.",
+        "2": "La consigne n'est que partiellement respectée. Le contenu reste simple ; deux éléments importants peuvent manquer.",
+        "1": "La consigne est mal comprise. Plusieurs éléments manquent ou le texte contient beaucoup de passages hors sujet.",
+        "0": "Hors sujet, ou texte trop court ou inachevé pour être évalué."
+      }
+    },
+    {
+      "id": "communicative",
+      "label": "Efficacité communicative",
+      "description": "Respect du genre textuel, registre et ton adaptés au destinataire, capacité à retenir l'attention du lecteur.",
+      "weight": 25,
+      "bands": {
+        "5": "Les conventions du genre sont maîtrisées. Le registre est adapté et constant ; le texte retient l'attention du lecteur et transmet des idées simples comme complexes.",
+        "4": "Les conventions du genre sont bien respectées. Le registre est le plus souvent adapté ; le texte retient l'attention et transmet clairement des idées simples.",
+        "3": "Les conventions du genre sont en grande partie respectées. Le registre varie parfois ; le texte retient l'attention la plupart du temps.",
+        "2": "Les conventions du genre sont appliquées de façon générale. Le registre est souvent inadapté ; seules des idées simples sont transmises.",
+        "1": "Les conventions du genre sont peu respectées. Le registre ne convient pas à la situation ; l'intention du texte reste floue.",
+        "0": "Aucune intention de communication reconnaissable."
+      }
+    },
+    {
+      "id": "organisation",
+      "label": "Organisation et cohérence",
+      "description": "Introduction, développement et conclusion, paragraphes, progression des idées, connecteurs.",
+      "weight": 25,
+      "bands": {
+        "5": "Texte bien structuré (introduction, développement, conclusion) avec des paragraphes clairs. Progression logique ; connecteurs variés à l'intérieur et entre les paragraphes.",
+        "4": "Texte globalement cohérent et bien organisé en paragraphes. Liens logiques présents ; connecteurs variés mais d'un éventail limité.",
+        "3": "Texte assez cohérent. Utilisation des connecteurs tentée ; les liens entre paragraphes et idées ne sont pas toujours assurés.",
+        "2": "Idées et paragraphes juxtaposés plutôt que reliés. Quelques incohérences ; connecteurs simples et fréquents (et, mais, parce que).",
+        "1": "Pas de paragraphes ni de liens visibles. Le texte n'est pas structuré.",
+        "0": "Aucune organisation reconnaissable ; le texte n'a pas de lien avec la tâche."
+      }
+    },
+    {
+      "id": "language",
+      "label": "Langue",
+      "description": "Étendue et correction du vocabulaire et de la grammaire au niveau visé : temps verbaux, accords, orthographe, ponctuation.",
+      "weight": 25,
+      "bands": {
+        "5": "Bonne maîtrise de la langue au niveau visé. Phrases complexes, structures et vocabulaire variés ; les erreurs restantes sont mineures et n'entravent pas la communication.",
+        "4": "Maîtrise généralement bonne. Langue correcte mais peu ambitieuse, ou ambitieuse avec quelques erreurs (accords, temps, prépositions) qui ne gênent pas la compréhension.",
+        "3": "Maîtrise raisonnable ; structures simples en général correctes. Plusieurs erreurs de temps, d'accords, d'orthographe ou de prépositions, sans gêner la compréhension globale.",
+        "2": "Maîtrise partielle. Langue très simple ou répétitive ; erreurs fréquentes qui gênent parfois la compréhension.",
+        "1": "Maîtrise irrégulière de la phrase et des temps. Erreurs nombreuses de grammaire, d'orthographe ou de construction.",
+        "0": "Texte difficile à comprendre en raison d'erreurs très fréquentes."
+      }
+    }
+  ]
+}

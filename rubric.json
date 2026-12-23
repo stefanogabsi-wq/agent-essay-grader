@@ -1,12 +1,16 @@
 {
-  "name": "B2 writing key",
+  "name": "B2 writing key (English)",
+  "language": "English",
   "credit": "Based on Cambridge English B2 First writing assessment scales.",
-  "about": "Four dimensions, 25% each, each scored 0-5, total out of 20. Edit the labels and band descriptors to use your own key; keep the four dimension ids.",
+  "about": "Four parts, each scored 0-5. Change the labels, band descriptors and weights to make it your own; keep four parts.",
   "learner": "The writer is a 25-year-old adult learner taking a monthly B2-level essay exam.",
+  "rounding": "half",
   "dimensions": [
     {
       "id": "content",
       "label": "Content",
+      "description": "Does the essay answer every part of the set topic, so the target reader is fully informed? Relevance and elaboration.",
+      "weight": 25,
       "bands": {
         "5": "Very good attempt at task, including all required content in full; target reader is fully informed.",
         "4": "Good attempt at task, covering all the content elements, with some elaboration and/or little digression; there may be some minor repetition.",
@@ -19,6 +23,8 @@
     {
       "id": "communicative",
       "label": "Communicative Achievement",
+      "description": "Register, tone and the conventions of the essay genre; holding the reader's attention; communicating simple and complex ideas.",
+      "weight": 25,
       "bands": {
         "5": "Uses the conventions of the communicative task effectively to hold the target reader's attention and to communicate straightforward and even complex ideas.",
         "4": "Uses the conventions of the communicative task to hold the target reader's attention and to communicate straightforward ideas.",
@@ -31,6 +37,8 @@
     {
       "id": "organisation",
       "label": "Organisation",
+      "description": "Paragraphing, coherence, linking within and between paragraphs, range of cohesive devices.",
+      "weight": 25,
       "bands": {
         "5": "Well-organised with clear paragraphs. Coherent. Linking from paragraph to paragraph (ideas); linking within paragraphs; variety of linking words; some range of cohesive devices.",
         "4": "Overall reasonably coherent. Generally well-organised paragraphs. Linking within and from paragraph to paragraph. Variety of linking words. Limited range of cohesive devices.",
@@ -43,6 +51,8 @@
     {
       "id": "language",
       "label": "Language",
+      "description": "Range and control of grammar and vocabulary at the target level: tenses, spelling, articles, prepositions, punctuation.",
+      "weight": 25,
       "bands": {
         "5": "Good control and confident use of B2 language. Language includes more complex sentences and a range of structures and vocabulary. Language errors may still be present, but they are minor, due to ambition, and do not impede communication.",
         "4": "Generally good control of language. Language is not very ambitious (avoiding complex structure and using a narrow range of vocabulary) but accurate, OR language is rather ambitious (attempting a range of structures and vocabulary) but with some errors. The errors do not generally impede communication.",

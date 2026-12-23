@@ -1,0 +1,66 @@
+{
+  "name": "Testo argomentativo secondario II (italiano)",
+  "language": "Italiano",
+  "credit": "Scritta per questa app, ispirata a criteri diffusi per la produzione scritta in italiano nelle scuole svizzere del secondario II (italiano lingua seconda, circa B1-B2). Non è una griglia ufficiale di un Cantone o di una scuola: la adatti ai Suoi criteri.",
+  "about": "Punto di partenza da adattare: quattro criteri, ciascuno da 0 a 5. Adatti descrittori, pesi e frase sugli allievi alla Sua classe e alla Sua scuola.",
+  "learner": "L'autrice o l'autore è un'allieva o un allievo di una scuola svizzera del secondario II che studia l'italiano come lingua seconda (livello di riferimento B1-B2) e scrive un testo argomentativo.",
+  "rounding": "half",
+  "dimensions": [
+    {
+      "id": "content",
+      "label": "Contenuto",
+      "description": "Aderenza alla consegna, pertinenza e sviluppo delle idee, argomenti ed esempi.",
+      "weight": 25,
+      "bands": {
+        "5": "La consegna è rispettata in tutte le sue parti. Le idee sono pertinenti, ben sviluppate e sostenute da esempi precisi; il lettore è pienamente informato.",
+        "4": "La consegna è rispettata in tutti i suoi elementi. Le idee sono pertinenti e in genere sviluppate; qualche ripetizione o digressione minore.",
+        "3": "La consegna è rispettata nel complesso. Le idee sono poco sviluppate; può mancare un elemento importante della consegna.",
+        "2": "La consegna è rispettata solo in parte. Il contenuto è semplice; possono mancare due elementi importanti.",
+        "1": "La consegna è poco compresa. Mancano diversi elementi oppure il testo contiene molte parti non pertinenti.",
+        "0": "Fuori tema, oppure testo troppo breve o incompleto per essere valutato."
+      }
+    },
+    {
+      "id": "communicative",
+      "label": "Efficacia comunicativa",
+      "description": "Rispetto del genere testuale, registro e tono adatti al destinatario, capacità di mantenere l'attenzione del lettore.",
+      "weight": 25,
+      "bands": {
+        "5": "Le convenzioni del genere sono padroneggiate. Il registro è adeguato e costante; il testo mantiene l'attenzione del lettore e comunica idee semplici e anche complesse.",
+        "4": "Le convenzioni del genere sono ben rispettate. Il registro è per lo più adeguato; il testo mantiene l'attenzione e comunica chiaramente idee semplici.",
+        "3": "Le convenzioni del genere sono in gran parte rispettate. Il registro a volte oscilla; il testo mantiene l'attenzione per la maggior parte del tempo.",
+        "2": "Le convenzioni del genere sono applicate in modo generico. Il registro è spesso inadeguato; vengono comunicate solo idee semplici.",
+        "1": "Le convenzioni del genere sono poco rispettate. Il registro non è adatto alla situazione; l'intenzione del testo resta poco chiara.",
+        "0": "Nessuna intenzione comunicativa riconoscibile."
+      }
+    },
+    {
+      "id": "organisation",
+      "label": "Organizzazione e coerenza",
+      "description": "Introduzione, sviluppo e conclusione, paragrafi, progressione delle idee, connettivi.",
+      "weight": 25,
+      "bands": {
+        "5": "Testo ben strutturato (introduzione, sviluppo, conclusione) con paragrafi chiari. Progressione logica; connettivi vari all'interno dei paragrafi e tra un paragrafo e l'altro.",
+        "4": "Testo nel complesso coerente e ben organizzato in paragrafi. Collegamenti logici presenti; connettivi vari ma di gamma limitata.",
+        "3": "Testo abbastanza coerente. Uso dei connettivi tentato; i legami tra paragrafi e idee non sono sempre mantenuti.",
+        "2": "Idee e paragrafi accostati più che collegati. Qualche incoerenza; connettivi semplici e frequenti (e, ma, perché).",
+        "1": "Nessun paragrafo e nessun collegamento visibile. Il testo non è strutturato.",
+        "0": "Nessuna organizzazione riconoscibile; il testo non ha relazione con il compito."
+      }
+    },
+    {
+      "id": "language",
+      "label": "Lingua",
+      "description": "Ampiezza e correttezza di lessico e grammatica al livello di riferimento: tempi verbali, accordi, ortografia, punteggiatura.",
+      "weight": 25,
+      "bands": {
+        "5": "Buona padronanza della lingua al livello di riferimento. Frasi complesse, strutture e lessico vari; gli errori rimasti sono lievi e non ostacolano la comunicazione.",
+        "4": "Padronanza generalmente buona. Lingua corretta ma poco ambiziosa, oppure ambiziosa con alcuni errori (accordi, tempi, preposizioni) che non ostacolano la comprensione.",
+        "3": "Padronanza discreta; strutture semplici in genere corrette. Diversi errori di tempi, accordi, ortografia o preposizioni, senza compromettere la comprensione generale.",
+        "2": "Padronanza parziale. Lingua molto semplice o ripetitiva; errori frequenti che a volte ostacolano la comprensione.",
+        "1": "Controllo irregolare della frase e dei tempi. Errori numerosi di grammatica, ortografia o costruzione.",
+        "0": "Testo difficile da capire a causa di errori molto frequenti."
+      }
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/static/i18n/i18n.js" onerror="addEventListener('DOMContentLoaded',()=>{document.body.textContent='Agent Essay Grader was updated. Please stop it and start it again.'})"></script>
+<title data-i18n="settings.pageTitle">Settings – Agent Essay Grader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Same tokens and frame as index.html (marking desk). */
+:root{--bg:#FFFFFF;--side:#F7F7F5;--hover:#EFEFEC;--active:#E8E8E4;--line:#E9E9E6;--line2:#D9D9D4;
+--ink:#25241F;--ink2:#4B4A44;--muted:#6F6E69;--faint:#9C9B95;
+--red:#C8102E;--redsoft:#FBEEF0;--green:#2E7D4F;--greensoft:#EBF5EF;
+--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
+--r:6px;--pop:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.08),0 9px 24px rgba(15,15,15,.12)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.act{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1px solid var(--ink);border-radius:var(--r);padding:0 18px;min-height:44px;background:var(--ink);color:#fff;transition:background .12s}
+.act:hover{background:#000}
+.act:disabled,.out:disabled{background:var(--active);border-color:var(--active);color:var(--muted);cursor:not-allowed}
+.out{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:14px;border:1px solid var(--line2);border-radius:var(--r);padding:0 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 1px rgba(15,15,15,.04);transition:background .12s}
+.out:hover{background:var(--side)}
+.txt{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;border:0;border-radius:var(--r);background:none;color:var(--ink2);padding:0 10px;min-height:44px;transition:background .12s}
+.txt:hover{background:var(--hover);color:var(--ink)}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;background:var(--side);border-right:1px solid var(--line);padding:10px 8px;overflow-y:auto;font-size:14px}
+.ws{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:600;text-decoration:none;color:var(--ink);border-radius:var(--r)}
+.ws:hover{background:var(--hover)}
+.mark{width:22px;height:22px;flex:none;border-radius:5px;background:var(--ink);display:grid;place-items:center}
+.mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.sitem{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font-weight:500;font-size:14px;text-decoration:none;text-align:left}
+.sitem:hover{background:var(--hover);color:var(--ink)}
+.sitem[aria-current=page]{background:var(--active);color:var(--ink)}
+.sitem svg.i{color:var(--muted)}
+.newb{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:1px}
+.langrow{display:flex;align-items:center;gap:10px;padding:0 0 0 10px;border-radius:var(--r);color:var(--ink2)}
+.langrow:hover{background:var(--hover)}.langrow svg.i{color:var(--muted)}
+.langrow select{flex:1;width:auto;margin-left:-4px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:inherit;font:500 14px var(--ui);cursor:pointer;box-shadow:none}
+.langrow:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:-2px}.langrow select:focus{outline:0;box-shadow:none}
+.mode{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:8px 10px 4px}
+.mode::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.mode.live::before{background:var(--green)}
+@media(pointer:coarse){.sitem{min-height:44px}}
+.col{min-width:0;display:flex;flex-direction:column}
+.mbar{display:none}
+.main{width:100%;max-width:880px;margin:0 auto;padding:44px clamp(20px,6vw,72px) 120px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:10px}
+.ptitle{font:700 34px/1.2 var(--ui);letter-spacing:-.022em;margin:0 0 14px;color:var(--ink)}
+.lede{color:var(--muted);margin:0 0 8px;max-width:62ch}
+.callout{display:flex;gap:12px;align-items:flex-start;background:#FFF8E6;border:1px solid #F1E2B8;border-radius:8px;padding:14px 16px;margin:18px 0 4px;max-width:720px;font-size:14.5px;color:var(--ink2)}
+.callout b{color:var(--ink);font-weight:600}
+.callout a{font-weight:500;color:var(--ink)}
+/* form sections */
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 32px;padding:26px 0;border-top:1px solid var(--line);max-width:880px}
+.sec:first-of-type{margin-top:18px}
+.sec>header h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.sec>header p{margin:0;color:var(--muted);font-size:13.5px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0}
+.choices{display:grid;gap:8px}
+.choice{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 12px;align-items:start;border:1px solid var(--line2);border-radius:8px;padding:12px 14px;min-height:44px;cursor:pointer;background:var(--bg);transition:border-color .12s,background .12s}
+.choice:hover{background:var(--side)}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.choice:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.choice input{appearance:none;width:16px;height:16px;margin:2px 0 0;border:1.5px solid var(--ink2);border-radius:50%;min-height:0;padding:0;display:grid;place-items:center}
+.choice input:checked{border-color:var(--ink)}
+.choice input:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.choice input:focus{box-shadow:none}
+.choice .t{font-weight:500}
+.choice .s{grid-column:2/-1;color:var(--muted);font-size:13.5px}
+.choice .cost{font:500 15px var(--read);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.choice .cost small{display:block;font:400 12.5px var(--ui);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;border-radius:999px;padding:1px 9px 1px 7px;background:var(--side);color:var(--ink2);white-space:nowrap}
+.status .chip{flex:none}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.chip.ok{background:var(--greensoft);color:var(--green)}.chip.ok::before{background:var(--green)}
+.field{display:grid;gap:6px;margin:0 0 16px}
+.field>label,.flabel{font-weight:600;font-size:14px}
+.field .help{color:var(--muted);font-size:13.5px;margin:0}
+.field .ferr{color:var(--red);font-size:13.5px;font-weight:500;margin:0}
+.field .ferr:empty{display:none}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:9px 11px;min-height:44px;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover{border-color:#C6C6C0}
+input:focus,select:focus{outline:0;border-color:var(--ink2);box-shadow:0 0 0 3px rgba(37,36,31,.10)}
+input[aria-invalid=true]{border-color:var(--red)}
+input.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+::placeholder{color:var(--faint)}
+.keyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.keyrow input{flex:1 1 260px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;margin:0 0 10px}
+.note{color:var(--muted);font-size:13px;max-width:62ch;margin:10px 0 0}
+.note a{color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.result{margin:12px 0 0;border-radius:8px;padding:10px 14px;font-size:14px;max-width:62ch}
+.result.ok{background:var(--greensoft);color:#1F5A38}
+.result.bad{background:var(--redsoft);color:#8E0B21}
+.result.info{background:var(--side);color:var(--ink2)}
+.result:empty{display:none}
+.savebar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 0;margin-top:10px}
+.savebar .why2{color:var(--muted);font-size:14px}
+.scrim{display:none}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ .mbar{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 8px;min-height:52px}
+ .mbar .ttl{font-weight:600;font-size:14px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s;box-shadow:var(--pop)}
+ body.drawer .side{transform:none;visibility:visible;transition:transform .2s ease}
+ body.drawer .scrim{display:block;position:fixed;inset:0;z-index:30;background:rgba(15,15,15,.32)}
+ .main{padding:28px 18px 80px}
+ .ptitle{font-size:28px}
+ .sec{grid-template-columns:1fr;gap:12px}
+ .choice{grid-template-columns:20px minmax(0,1fr)}
+ .choice .cost{grid-column:2;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side" aria-label="Sidebar" data-i18n-attr="aria-label:common.sidebar">
+ <a class="ws" href="/"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8.6 2.4C4.6 2 2 4.3 2.2 7.6c.2 3.6 3.4 5.6 6.4 5.4 3.4-.2 5.4-2.6 5.2-5.4C13.6 4.4 11 2.2 7.4 2.6"/></svg></span><span data-i18n="common.product">Agent Essay Grader</span></a>
+ <a class="sitem newb" href="/?desk=1#new"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span data-i18n="common.newEssay">New essay</span></a>
+ <nav aria-label="Pages" data-i18n-attr="aria-label:common.pages" style="display:grid;gap:1px">
+  <a class="sitem" href="/?desk=1"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6 8h4.5M6 10.5h3"/></svg><span data-i18n="common.navDesk">Marking desk</span></a>
+  <a class="sitem" href="/office"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="9" rx="5.5" ry="3"/><path d="M8 2.5v2.2M3.2 4.5l1.3 1.6M12.8 4.5l-1.3 1.6"/></svg><span data-i18n="common.navOffice">Agent office</span></a>
+  <a class="sitem" href="/view/all"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4 11l3-3.5 2.5 2 3.5-5"/></svg><span data-i18n="common.navProgress">Progress</span></a>
+ </nav>
+ <div class="sfoot">
+  <a class="sitem" href="/settings" aria-current="page"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3"/></svg><span data-i18n="common.navSettings">Settings</span></a>
+  <a class="sitem" href="/key"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h4.5a1 1 0 0 1 1 1V13a1 1 0 0 0-1-1H3zM13 3.5H8.5a1 1 0 0 0-1 1V13a1 1 0 0 1 1-1H13z"/></svg><span data-i18n="common.navKey">Marking key</span></a>
+  <label class="langrow"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M2.2 8h11.6M8 2.2c4 3.6 4 8 0 11.6M8 2.2c-4 3.6-4 8 0 11.6"/></svg><span class="vh" data-i18n="common.appLanguage">Language of the app</span><select data-lang-select></select></label>
+  <span class="mode" id="mode" data-i18n="common.checking">Checking…</span>
+ </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div class="col">
+ <header class="mbar"><button class="txt" id="menuBtn" aria-expanded="false" aria-controls="side"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><span class="vh" data-i18n="common.menu">Menu</span></button><span class="ttl" data-i18n="common.navSettings">Settings</span></header>
+ <main class="main" id="main">
+  <div class="crumb" data-i18n="common.product">Agent Essay Grader</div>
+  <h1 class="ptitle" data-i18n="common.navSettings">Settings</h1>
+  <p class="lede" data-i18n="settings.lede">The app is free. You pay only your AI provider, for the essays you mark. Your key stays on this computer.</p>
+  <div class="callout" id="firstRun" role="status" hidden><div><b data-i18n="settings.firstTitle">Add your AI key to start real marking.</b> <span data-i18n="settings.firstText">Until then the app marks in demo mode, with made-up scores and no AI.</span> <a href="/?desk=1" data-i18n="settings.tryDemo">Try the demo first</a></div></div>
+
+  <form id="form" novalidate>
+  <section class="sec" aria-labelledby="hProv">
+   <header><h2 id="hProv" data-i18n="settings.provTitle">AI provider</h2><p data-i18n="settings.provHelp">The company whose AI marks the essays. Your school may already use one.</p></header>
+   <fieldset><legend class="vh" data-i18n="settings.provTitle">AI provider</legend><div class="choices" id="providers"></div></fieldset>
+  </section>
+
+  <section class="sec" aria-labelledby="hModel" id="modelSec">
+   <header><h2 id="hModel" data-i18n="settings.modelTitle">Model</h2><p data-i18n="settings.modelHelp">Better models mark more carefully and cost more. The cost is an estimate.</p></header>
+   <div>
+    <fieldset id="tierSet"><legend class="vh" data-i18n="settings.modelTitle">Model</legend><div class="choices" id="tiers"></div></fieldset>
+    <div class="field" id="customBox" hidden style="margin-top:12px"><label for="model" data-i18n="settings.customLabel">Model name</label>
+     <input id="model" class="mono" autocomplete="off" spellcheck="false" aria-describedby="modelHelp modelErr">
+     <p class="help" id="modelHelp" data-i18n="settings.customHelp">Exactly as your provider writes it. No cost estimate is shown for a model the app does not know.</p><p class="ferr" id="modelErr"></p></div>
+    <div id="azureBox" hidden>
+     <div class="field"><label for="azEndpoint" data-i18n="settings.azEndpoint">Endpoint</label><input id="azEndpoint" class="mono" autocomplete="off" spellcheck="false" placeholder="https://your-school.openai.azure.com" aria-describedby="azEndpointErr"><p class="ferr" id="azEndpointErr"></p></div>
+     <div class="field"><label for="azDeployment" data-i18n="settings.azDeployment">Deployment name</label><input id="azDeployment" class="mono" autocomplete="off" spellcheck="false" aria-describedby="azDeploymentErr"><p class="ferr" id="azDeploymentErr"></p></div>
+     <div class="field"><label for="azVersion" data-i18n="settings.azVersion">API version</label><input id="azVersion" class="mono" autocomplete="off" spellcheck="false" placeholder="2024-10-21" style="max-width:220px" aria-describedby="azVersionErr"><p class="ferr" id="azVersionErr"></p></div>
+     <p class="note" data-i18n="settings.azNote">Your school IT gives you these three values and the key. Your school's Azure contract sets the price.</p>
+    </div>
+    <p class="note" id="estNote"></p>
+   </div>
+  </section>
+
+  <section class="sec" aria-labelledby="hKey">
+   <header><h2 id="hKey" data-i18n="settings.keyTitle">Your key</h2><p data-i18n="settings.keyHelp">A long code from your provider's website. The app never shows it again after you save it.</p></header>
+   <div>
+    <p class="status" id="keyStatus" aria-live="polite"></p>
+    <div class="field"><label for="apiKey" id="apiKeyLabel" data-i18n="settings.keyLabel">Paste your key</label>
+     <div class="keyrow"><input id="apiKey" type="password" class="mono" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="keyHint apiKeyErr"><button type="button" class="txt" id="showKey" aria-pressed="false" data-i18n="settings.show">Show</button></div>
+     <p class="help" id="keyHint"></p><p class="ferr" id="apiKeyErr"></p></div>
+    <div class="bar"><button type="button" class="out" id="testBtn" data-i18n="settings.test">Test the key</button><a id="getKey" class="txt" target="_blank" rel="noopener" data-i18n="settings.getKey">Get a key</a><button type="button" class="txt" id="clearKey" hidden data-i18n="settings.clearKey">Remove the saved key</button></div>
+    <p class="result" id="testResult" aria-live="polite"></p>
+   </div>
+  </section>
+
+  <section class="sec" aria-labelledby="hLang">
+   <header><h2 id="hLang" data-i18n="common.appLanguage">Language of the app</h2><p data-i18n="settings.langHelp">The language of buttons and labels. The feedback language is chosen for each essay.</p></header>
+   <div class="field"><label for="uiLang" class="vh" data-i18n="common.appLanguage">Language of the app</label><select id="uiLang" style="max-width:260px"></select></div>
+  </section>
+
+  <section class="sec" aria-labelledby="hHelp">
+   <header><h2 id="hHelp" data-i18n="settings.helpTitle">Help and stopping</h2><p data-i18n="settings.helpText">The app runs on this computer only.</p></header>
+   <div>
+    <p id="support" hidden></p>
+    <div class="bar"><button type="button" class="out" id="quitBtn" data-i18n="settings.quit">Quit the app</button></div>
+    <p class="result" id="quitResult" aria-live="polite"></p>
+   </div>
+  </section>
+
+  <div class="savebar"><button class="act" id="saveBtn" type="submit" data-i18n="settings.save">Save settings</button><span class="why2" id="saveMsg" role="status" aria-live="polite"></span></div>
+  <p class="result bad" id="formErr" role="alert"></p>
+  </form>
+ </main>
+</div>
+</div>
+<script>
+{
+const _t=I18N.t; // every visible string is in static/i18n/en.json
+I18N.apply();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(x,c)=>x==null?'':(c==='USD'?'$':'')+Number(x).toFixed(x<1?2:2)+(c&&c!=='USD'?' '+c:'');
+// drawer on narrow screens
+const drawer=o=>{document.body.classList.toggle('drawer',o);$('#menuBtn').setAttribute('aria-expanded',o);$('#scrim').hidden=!o;if(o)$('#side a').focus();else $('#menuBtn').focus()};
+$('#menuBtn').onclick=()=>drawer(!document.body.classList.contains('drawer'));$('#scrim').onclick=()=>drawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer'))drawer(false)});
+
+let S=null,prov='anthropic',tier='best',keepTier='best'; // keepTier: the choice before Azure, which has no tiers
+const P=()=>S.providers.find(p=>p.id===prov);
+async function load(){
+  const r=await fetch('/api/settings');S=await r.json();
+  prov=S.current.provider;tier=S.current.tier||'best';
+  $('#model').value=S.current.custom_model||'';
+  $('#azEndpoint').value=S.current.azure.endpoint||'';$('#azDeployment').value=S.current.azure.deployment||'';$('#azVersion').value=S.current.azure.api_version||'';
+  $('#uiLang').innerHTML=Object.entries(S.ui_languages).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');$('#uiLang').value=I18N.wanted;
+  if(S.support_email){const s=$('#support');s.hidden=false;s.innerHTML=_t('settings.support',{email:`<a href="mailto:${esc(S.support_email)}">${esc(S.support_email)}</a>`})}
+  const first=new URLSearchParams(location.search).has('first');
+  $('#firstRun').hidden=!(S.demo&&S.demo_reason&&!/ESSAY_DEMO/.test(S.demo_reason))&&!first;
+  mode();render();
+}
+function mode(){const m=$('#mode');m.textContent=S.demo?_t('common.demoMode'):_t('common.liveMode',{provider:I18N.server(S.current.provider_label)});m.classList.toggle('live',!S.demo)}
+function tierLabel(t){return ({best:_t('settings.tierBest'),lower:_t('settings.tierLower'),custom:_t('settings.tierCustom')})[t]||t}
+function render(){
+  $('#providers').innerHTML=S.providers.map(p=>`<label class="choice"><input type="radio" name="prov" value="${esc(p.id)}" ${p.id===prov?'checked':''}>
+    <span class="t">${esc(I18N.server(p.label))}</span>${p.key_set?`<span class="chip ok">${esc(_t('settings.keySaved'))}</span>`:'<span></span>'}</label>`).join('');
+  document.querySelectorAll('input[name=prov]').forEach(i=>i.onchange=()=>{if(prov!=='azure')keepTier=tier;prov=i.value;tier=P().tiers.includes(keepTier)?keepTier:P().tiers[0];clearErrs();$('#testResult').textContent='';render()});
+  const p=P(),az=p.id==='azure';
+  $('#tierSet').hidden=az;$('#azureBox').hidden=!az;
+  if(!az){
+    $('#tiers').innerHTML=p.tiers.map(t=>{const m=p.models[t],e=m?.estimate;
+      return `<label class="choice"><input type="radio" name="tier" value="${t}" ${t===tier?'checked':''}><span class="t">${esc(tierLabel(t))}</span>
+       ${e?`<span class="cost">~${esc(money(e.per_class,e.currency))}<small>${esc(_t('settings.perClass',{size:e.class_size}))}</small></span>`:'<span></span>'}
+       <span class="s">${esc(!m?_t('settings.customSub'):e?_t('settings.perEssay',{model:m.label,price:money(e.per_essay,e.currency)}):m.label)}</span></label>`}).join('');
+    document.querySelectorAll('input[name=tier]').forEach(i=>i.onchange=()=>{tier=i.value;render();if(tier==='custom')$('#model').focus()});
+  }
+  $('#customBox').hidden=az||tier!=='custom';
+  $('#estNote').innerHTML=az?'':`${esc(I18N.server(S.estimate_note))} <a href="${esc(p.pricing_url)}" target="_blank" rel="noopener">${esc(_t('settings.priceLink'))}</a>`;
+  $('#keyStatus').innerHTML=p.key_set?`<span class="chip ok">${esc(_t('settings.keySaved'))}</span><span>${esc(_t('settings.keySavedFor',{provider:I18N.server(p.label)}))}</span>`:`<span class="chip">${esc(_t('settings.noKey'))}</span><span>${esc(_t('settings.noKeyFor',{provider:I18N.server(p.label)}))}</span>`;
+  $('#apiKeyLabel').textContent=p.key_set?_t('settings.keyLabelReplace'):_t('settings.keyLabel');
+  $('#keyHint').textContent=I18N.server(p.key_hint);
+  $('#getKey').href=p.key_url;$('#clearKey').hidden=!p.key_set;
+}
+$('#showKey').onclick=e=>{const k=$('#apiKey'),s=k.type==='password';k.type=s?'text':'password';e.currentTarget.textContent=s?_t('settings.hide'):_t('settings.show');e.currentTarget.setAttribute('aria-pressed',s)};
+
+const FIELD={model:'model',api_key:'apiKey',azure_endpoint:'azEndpoint',azure_deployment:'azDeployment',azure_api_version:'azVersion'};
+function clearErrs(){Object.values(FIELD).forEach(id=>{$('#'+id).removeAttribute('aria-invalid');const e=$('#'+id+'Err');if(e)e.textContent=''});$('#formErr').textContent=''}
+function showErrs(detail){
+  const list=Array.isArray(detail)?detail:[{field:'',message:typeof detail==='string'?detail:(detail?.message||String(detail))}];let shown=false,first=null;
+  for(const d of list){const id=FIELD[d.field];if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id+'Err').textContent=I18N.server(d.message);first=first||$('#'+id);shown=true}else $('#formErr').textContent=I18N.server(d.message)}
+  if(shown&&!$('#formErr').textContent)$('#formErr').textContent=_t('settings.fixErrors');first?.focus()}
+function body(){
+  const b={provider:prov},key=$('#apiKey').value.trim();
+  if(prov==='azure'){b.azure_endpoint=$('#azEndpoint').value.trim();b.azure_deployment=$('#azDeployment').value.trim();b.azure_api_version=$('#azVersion').value.trim()}
+  else{b.tier=tier;if(tier==='custom')b.model=$('#model').value.trim()}
+  if(key)b.api_key=key;return b}
+async function post(url,b){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch(_){}return [r,j]}
+
+// saved is not the same as ready: say what is still missing before real marking can start
+function savedText(){if(!S.demo||/ESSAY_DEMO/.test(S.demo_reason||''))return _t('settings.saved');
+  const p=P(),provider=I18N.server(p.label),a=S.current.azure;
+  if(p.id!=='azure')return _t('settings.savedNoKey',{provider});
+  return _t('settings.savedMissing',{provider,list:[!p.key_set&&_t('settings.keyTitle'),!a.endpoint&&_t('settings.azEndpoint'),!a.deployment&&_t('settings.azDeployment')].filter(Boolean).join(', ')})}
+$('#form').onsubmit=async e=>{e.preventDefault();clearErrs();$('#saveMsg').textContent=_t('settings.saving');$('#saveBtn').disabled=true;
+  try{const b={...body(),ui_language:$('#uiLang').value};
+    const [r,j]=await post('/api/settings',b);
+    if(!r.ok){$('#saveMsg').textContent='';showErrs(j.detail);return}
+    $('#apiKey').value='';$('#apiKey').type='password';$('#showKey').textContent=_t('settings.show');
+    S=j;prov=S.current.provider;tier=S.current.tier;mode();render();$('#firstRun').hidden=!S.demo||/ESSAY_DEMO/.test(S.demo_reason||'');
+    if(b.ui_language!==I18N.wanted)I18N.use(b.ui_language);
+    $('#saveMsg').textContent=(j.saved||[]).length?savedText():_t('settings.nothing');
+  }catch(_){$('#saveMsg').textContent='';$('#formErr').textContent=_t('common.offline')}finally{$('#saveBtn').disabled=false}};
+
+$('#testBtn').onclick=async()=>{clearErrs();const out=$('#testResult');out.className='result info';out.textContent=_t('settings.testing');$('#testBtn').disabled=true;
+  try{const [r,j]=await post('/api/settings/test',body());
+    if(!r.ok){out.textContent='';showErrs(j.detail);return}
+    out.className='result '+(j.ok?'ok':j.demo?'info':'bad');out.textContent=I18N.server(j.message)}
+  catch(_){out.className='result bad';out.textContent=_t('common.offline')}finally{$('#testBtn').disabled=false}};
+
+$('#clearKey').onclick=async()=>{if(!confirm(_t('settings.clearAsk',{provider:I18N.server(P().label)})))return;clearErrs();
+  const [r,j]=await post('/api/settings',{provider:prov,clear_key:true});
+  if(!r.ok){showErrs(j.detail);return}S=j;mode();render();$('#saveMsg').textContent=_t('settings.removed')};
+
+$('#quitBtn').onclick=async()=>{if(!confirm(_t('settings.quitAsk')))return;const out=$('#quitResult');
+  let [r,j]=await post('/api/quit',{}).catch(()=>[{ok:false},{}]);
+  if(r.status===409){if(!confirm(_t('settings.quitBusy')))return;[r,j]=await post('/api/quit?force=1',{})}
+  out.className='result '+(r.ok?'info':'bad');out.textContent=r.ok?_t('settings.quitDone'):(I18N.server(j.detail)||_t('common.offline'))};
+
+// another language chosen: write the page again; the form keeps what was typed
+I18N.onchange(()=>{$('#uiLang').value=I18N.wanted;$('#showKey').textContent=_t($('#apiKey').type==='password'?'settings.show':'settings.hide');
+  for(const id of ['saveMsg','testResult','quitResult'])$('#'+id).textContent='';clearErrs();if(S){mode();render()}});
+load().catch(()=>{$('#formErr').textContent=_t('common.offline')});
+}
+</script>
+</body>
+</html>

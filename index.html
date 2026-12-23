@@ -3,191 +3,365 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marking desk – Agent Essay Grader</title>
+<script src="/static/i18n/i18n.js" onerror="addEventListener('DOMContentLoaded',()=>{document.body.textContent='Agent Essay Grader was updated. Please stop it and start it again.'})"></script>
+<title data-i18n="desk.pageTitle">Marking desk – Agent Essay Grader</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* Swiss school marking desk: each essay is a sheet from an exercise book (blue lines, red margin) lying on a grey desk.
-   The machine's work is printed; the teacher's marks are red pen. */
-:root{--desk:#D7DCE2;--line:#C9D6EC;--margin:#E2797F;--paper:#F4F6F8;--sheet:#FFFFFF;--ink:#1F2A44;--blue:#2340B8;--red:#C8102E;--green:#2E7D4F;--pencil:#6B7280;--rule:#D9DEE6;
---ui:"Schibsted Grotesk",system-ui,sans-serif;--read:"Newsreader",Georgia,serif}
+/* Agent Essay Grader, shared look (same tokens in index.html, view.html, office.html).
+   Quiet workspace: warm-grey sidebar, white page, hairline borders, one ink and one accent.
+   The accent is the teacher's red pen: the circled grade, "needs your decision", errors. Nothing else is red. */
+:root{--bg:#FFFFFF;--side:#F7F7F5;--hover:#EFEFEC;--active:#E8E8E4;--line:#E9E9E6;--line2:#D9D9D4;
+--ink:#25241F;--ink2:#4B4A44;--muted:#6F6E69;--faint:#9C9B95;
+--red:#C8102E;--redsoft:#FBEEF0;--green:#2E7D4F;--greensoft:#EBF5EF;
+--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
+--r:6px;--pop:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.08),0 9px 24px rgba(15,15,15,.12)}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--desk)}
-body{margin:0;color:var(--ink);font:16px/1.5 var(--ui)}
-a{color:var(--blue)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
-button{font:inherit;cursor:pointer}
-/* button hierarchy: one solid red per screen (the decision), ink outline for ordinary actions, plain text for the rest */
-.act{font-weight:700;font-size:17px;border:0;border-radius:8px;padding:12px 22px;min-height:48px;background:var(--red);color:#fff}
-.act:hover{background:#A50D26}
-.act:disabled{background:#C9CDD5;color:#fff;cursor:not-allowed}
-.out{font-weight:700;border:2px solid var(--ink);border-radius:8px;padding:8px 16px;min-height:44px;background:var(--sheet);color:var(--ink);display:inline-flex;align-items:center;cursor:pointer}
-.out:hover{background:var(--ink);color:#fff}
-.txt{font-weight:700;border:0;background:none;color:var(--blue);padding:10px 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.txt[aria-expanded=true]{color:var(--ink);text-decoration-thickness:2px}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.top{display:flex;align-items:center;gap:20px;padding:14px max(3vw,16px)}
-.demo{background:#FFF4D6;border-bottom:1px solid #E8C860;color:#1F2A44;padding:10px max(2vw,14px);font-size:15px}.demo b{font-weight:800}
-.brand{display:block;font-size:13px;font-weight:700;color:var(--pencil,#6B7280);letter-spacing:0;text-decoration:none;margin-bottom:1px}.brand:hover{color:var(--blue,#2340B8)}
-.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;margin-right:auto}
-.top nav{display:flex;gap:18px;align-items:center}
-.top nav a{font-weight:700;text-decoration:none;color:var(--ink);padding:10px 2px}
-.top nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-.mode{font-size:14px;color:var(--pencil);display:flex;align-items:center;gap:6px}
-.mode::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pencil)}
+/* buttons: one primary (the decision), quiet bordered secondary, plain text tertiary */
+.act{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1px solid var(--ink);border-radius:var(--r);padding:0 18px;min-height:44px;background:var(--ink);color:#fff;transition:background .12s}
+.act:hover{background:#000}
+.act:disabled{background:var(--active);border-color:var(--active);color:var(--muted);cursor:not-allowed}
+.out{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:14px;border:1px solid var(--line2);border-radius:var(--r);padding:0 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 1px rgba(15,15,15,.04);transition:background .12s}
+.out:hover{background:var(--side)}
+.txt{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;border:0;border-radius:var(--r);background:none;color:var(--ink2);padding:0 10px;min-height:44px;transition:background .12s}
+.txt:hover{background:var(--hover);color:var(--ink)}
+.txt[aria-expanded=true]{background:var(--active);color:var(--ink)}
+
+/* ---------- frame: sidebar + document column ---------- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;background:var(--side);border-right:1px solid var(--line);padding:10px 8px;overflow-y:auto;font-size:14px}
+.ws{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:600;text-decoration:none;color:var(--ink);border-radius:var(--r)}
+.ws:hover{background:var(--hover)}
+.mark{width:22px;height:22px;flex:none;border-radius:5px;background:var(--ink);display:grid;place-items:center}
+.mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.sitem{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font-weight:500;font-size:14px;text-decoration:none;text-align:left}
+.sitem:hover{background:var(--hover);color:var(--ink)}
+.sitem[aria-current=page],.sitem[aria-current=true]{background:var(--active);color:var(--ink)}
+.sitem svg.i{color:var(--muted)}
+.newb{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:center;font:600 12px/1 var(--ui);color:var(--muted);margin:18px 10px 6px;letter-spacing:.01em}
+.runs{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.runs button{width:100%;text-align:left;border:0;border-radius:var(--r);background:none;padding:6px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:44px}
+.runs button:hover{background:var(--hover)}
+.runs button[aria-current=true]{background:var(--active)}
+.runs .sid{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runs .g{font:500 18px/1 var(--read);grid-row:span 2;color:var(--ink);font-variant-numeric:tabular-nums}
+.runs .st{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--faint)}
+.dot.wait{background:var(--red)}.dot.done{background:var(--green)}.dot.err{background:var(--red);box-shadow:0 0 0 2px var(--redsoft)}
+.dot.run{background:var(--faint);animation:pulse 1.2s ease-in-out infinite alternate}
+.runs .st.wait{color:var(--red);font-weight:500}
+/* classes > exams > students */
+.tree,.tree ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.tree ul ul{margin-left:17px;padding-left:4px;border-left:1px solid var(--line2)}
+.tree ul{margin-left:8px}
+.tree button{width:100%;text-align:left;border:0;border-radius:var(--r);background:none;padding:4px 8px 4px 4px;display:flex;align-items:center;gap:6px;min-height:34px}
+.tree button:hover{background:var(--hover)}.tree button[aria-current=true]{background:var(--active)}
+.tree svg.i{width:14px;height:14px;color:var(--muted);transition:transform .15s}.tree button[aria-expanded=true] svg.i{transform:rotate(90deg)}
+.tree .nm{flex:1;color:var(--ink);overflow-wrap:anywhere}.tree .cls>button .nm{font-weight:600}
+.tree .nm small{display:block;font-size:12px;color:var(--muted)}
+.tree .g{font:500 16px/1 var(--read);font-variant-numeric:tabular-nums}
+.tree .n{font-size:12px;font-weight:600;color:var(--red);background:var(--redsoft);border-radius:999px;padding:1px 7px}
+.tree .none{color:var(--muted);font-size:12.5px;padding:4px 8px}
+@media(pointer:coarse){.tree button{min-height:44px}}
+.empty-list{margin:2px 10px;color:var(--muted);font-size:13px}
+.sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:1px}
+.langrow{display:flex;align-items:center;gap:10px;padding:0 0 0 10px;border-radius:var(--r);color:var(--ink2)}
+.langrow:hover{background:var(--hover)}.langrow svg.i{color:var(--muted)}
+.langrow select{flex:1;width:auto;margin-left:-4px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:inherit;font:500 14px var(--ui);cursor:pointer;box-shadow:none}
+.langrow:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:-2px}.langrow select:focus{outline:0;box-shadow:none}
+.mode{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:8px 10px 4px}
+.mode::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .mode.live::before{background:var(--green)}
 
-.desk{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:32px;padding:0 max(3vw,16px);min-height:calc(100vh - 66px)}
-.list{order:2;padding:24px 16px 24px 0}
-.list .new{margin:0 0 14px;width:100%;justify-content:center;border-radius:3px}
-.list .new[aria-current=true]{background:var(--ink);color:#fff}
-.runs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.list h2{font:700 15px var(--ui);margin:0 0 10px}
-.runs button{width:100%;text-align:left;border:0;background:none;padding:9px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;color:var(--ink)}
-.runs button{background:var(--paper);border-radius:3px;box-shadow:0 1px 0 #B8C0CA}
-.runs button:hover{background:var(--sheet)}
-.runs button[aria-current=true]{background:var(--sheet);box-shadow:0 2px 0 #B8C0CA,0 0 0 2px var(--ink)}
-.runs .sid{font-weight:700}
-.runs .g{font:600 20px/1.1 var(--read);grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums}
-.runs .st{font-size:14px;color:var(--pencil)}
-.runs .st.wait{color:var(--red);font-weight:700}
-.empty-list{padding:0;color:var(--pencil);font-size:15px}
+.col{min-width:0;display:flex;flex-direction:column}
+.mbar{display:none}
+.demo{margin:0;background:#FFF8E6;border-bottom:1px solid #F1E2B8;color:var(--ink2);padding:9px 20px;font-size:13.5px}.demo b{font-weight:600;color:var(--ink)}
+.demo code{font-size:12.5px;background:#F6EDD3;border-radius:4px;padding:1px 4px}
 
-.main{position:relative;align-self:start;margin:24px 0 60px;padding:34px 44px 44px 92px;max-width:960px;width:100%;justify-self:end;background:var(--sheet);
- box-shadow:0 1px 2px #1F2A4422,0 12px 30px #1F2A4420;
- background-image:linear-gradient(to right,transparent 70px,var(--margin) 70px,var(--margin) 71.5px,transparent 71.5px),repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);background-position:0 0,0 22px}
-.topic{font:italic 18px/1.75 var(--read);max-width:64ch;color:var(--ink)}
-.topic summary{cursor:pointer;list-style:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.topic[open] summary{display:block}.topic summary::-webkit-details-marker{display:none}
-.meta{color:var(--pencil);font-size:15px;margin-top:6px}
-h2{font:600 34px/1.2 var(--read);letter-spacing:-.01em;margin:0 0 6px}
-
-.grade{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap;margin:22px 0 18px}
-.circle{position:relative;width:180px;height:132px;display:grid;place-items:center;flex:none}
-.big{font:600 78px/1 var(--read);letter-spacing:-.02em;color:var(--red)}
-.circle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.circle path{fill:none;stroke:var(--red);stroke-width:3.2;stroke-linecap:round}
-.circle.draw path{stroke-dasharray:640;stroke-dashoffset:640;animation:ink 1s cubic-bezier(.3,.6,.2,1) .3s forwards}
-@keyframes ink{to{stroke-dashoffset:0}}
-.stamp{display:inline-block;font-weight:800;font-size:18px;color:var(--green);border:3px solid var(--green);border-radius:6px;padding:4px 14px;transform:rotate(-3deg);margin-bottom:6px}
-
-.grade .what{padding-bottom:6px}.grade .what b{display:block;font-size:18px}.grade .what span{color:var(--pencil)}
-.rows{border-top:1.5px solid var(--ink);margin:0 0 8px}
-.row{display:grid;grid-template-columns:190px 104px minmax(0,1fr);gap:6px 20px;padding:13px 0 14px;border-bottom:1px solid var(--line);align-items:start}
-.row h3{margin:0;font-size:16px}
-.row .sc{font:600 24px/1 var(--read)}.row .sc small{font:500 14px var(--ui);color:var(--pencil)}
-.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.on{background:var(--ink)}
-.row p{margin:0;font:17px/1.55 var(--read)}
-.band .n{font-size:15px;color:var(--pencil)}
-.band .v{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
-.pips{display:flex;gap:3px;margin-top:4px}.pips i{flex:1;height:6px;border-radius:1px;background:var(--rule)}.pips i.on{background:var(--ink)}
-.why{font-family:var(--read);font-size:18px;line-height:1.6;max-width:68ch}
-.why p{margin:0 0 12px}
-.why{margin-top:14px}
-.earlier{background:#C8102E0D;border:1px solid #C8102E40;border-radius:8px;padding:10px 14px;margin:16px 0;max-width:68ch}
-.earlier b{color:var(--red)}
-.decide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:26px 0 8px}
-.panel{background:var(--paper);border:0;border-radius:6px;padding:18px;margin:8px 0 12px;max-width:720px}
-.panel label{display:block;font-weight:700;margin:0 0 6px}
-.panel .hint{color:var(--pencil);font-size:15px;margin:0 0 12px}
-.scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.scores label{font-size:14px;font-weight:500;color:var(--pencil)}
-input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid #BFC6D1;border-radius:8px;padding:10px 12px}
-input[type=number]{font-weight:800;font-size:20px}
-textarea{min-height:96px;font-family:var(--read);font-size:17px}
-.views{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px}
-.views span{color:var(--pencil);width:100%;font-size:15px}
-.views .txt{padding:10px 0}
-/* one style for every panel that opens inside the page: look closer, the live office */
-.pane{margin-top:16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--sheet);overflow:hidden}
-.pane .bar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between;padding:6px 16px;border-bottom:1px solid var(--rule)}
-.pane .bar b{font-size:16px}
-.pane iframe{display:block;width:100%;height:480px;border:0;background:var(--sheet)}
-.officeband{grid-column:1/-1;margin-top:4px}
-.officeband .bar{display:flex;justify-content:space-between;align-items:baseline;gap:4px 18px;flex-wrap:wrap;max-width:780px;margin:0 auto 8px}
-.officeband .bar b{font-size:16px}.officeband .bar a{font-weight:700}
+/* the office band: a collapsible block at the top of the desk */
+.officeband{border-bottom:1px solid var(--line)}
+.officeband .bar{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;max-width:880px;margin:0 auto;padding:6px clamp(16px,4vw,48px)}
+.bandbtn{display:inline-flex;align-items:center;gap:8px;border:0;background:none;border-radius:var(--r);padding:0 10px 0 6px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink)}
+.bandbtn:hover{background:var(--hover)}
+.bandbtn svg.i{transition:transform .15s;color:var(--muted)}
+.bandbtn[aria-expanded=true] svg.i{transform:rotate(90deg)}
+.bandnote{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-right:auto}
+.officeband .bar a{font-size:13px;color:var(--muted);padding:12px 4px}.officeband .bar a:hover{color:var(--ink)}
+.bandbody{padding:0 clamp(12px,3vw,32px) 14px}
 .officeband iframe{display:block;width:100%;height:600px;border:0;background:transparent}
-.working{font-size:20px;max-width:60ch}
-.working .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-right:10px;animation:pulse 1.2s ease-in-out infinite alternate}
-@keyframes pulse{to{opacity:.25}}
-.err{color:var(--red);font-weight:700;margin:10px 0}
 
-.form{max-width:720px}
-.step{display:grid;grid-template-columns:34px 1fr;gap:4px 14px;padding:20px 0;border-bottom:1px solid var(--line)}
-.step .num{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
-.step.done .num{background:var(--ink);color:#fff}
-.step h3{margin:2px 0 6px;font-size:18px}
+/* ---------- the page (one essay) ---------- */
+.main{width:100%;max-width:880px;margin:0 auto;padding:44px clamp(20px,6vw,72px) 120px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:10px}
+.ptitle{font:700 34px/1.2 var(--ui);letter-spacing:-.022em;margin:0 0 14px;color:var(--ink)}
+.lede{color:var(--muted);margin:0 0 8px;max-width:60ch}
+.props{display:grid;gap:2px;margin:0 0 6px;padding:0;font-size:14px}
+.props>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;min-height:32px;padding:5px 0}
+.props dt{color:var(--muted);display:flex;align-items:center;gap:8px}
+.props dd{margin:0;color:var(--ink)}
+.topic{font:italic 16px/1.5 var(--read);max-width:64ch;color:var(--ink)}
+.topic summary{cursor:pointer;list-style:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:4px}
+.topic summary:hover{background:var(--side)}
+.topic[open] summary{display:block}.topic summary::-webkit-details-marker{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;border-radius:999px;padding:2px 10px 2px 8px;background:var(--side);color:var(--ink2)}
+.chip.wait{background:var(--redsoft);color:var(--red)}.chip.done{background:var(--greensoft);color:var(--green)}.chip.err{background:var(--redsoft);color:var(--red)}
+.meta{color:var(--muted);font-size:14px;margin:6px 0 0}
+.divider{border:0;border-top:1px solid var(--line);margin:22px 0 8px}
+.h3{font:600 13px/1 var(--ui);color:var(--muted);margin:30px 0 10px}
+
+/* the signature: red hand-drawn circle around the grade, drawn once */
+.grade{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;margin:18px 0 6px}
+.circle{position:relative;width:160px;height:118px;display:grid;place-items:center;flex:none}
+.big{font:500 66px/1 var(--read);letter-spacing:-.02em;color:var(--red);font-variant-numeric:lining-nums}
+.circle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.circle path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.circle.draw path{stroke-dasharray:640;stroke-dashoffset:640;animation:ink 1s cubic-bezier(.3,.6,.2,1) .25s forwards}
+@keyframes ink{to{stroke-dashoffset:0}}
+.stamp{display:inline-block;font:700 15px/1.2 var(--ui);color:var(--green);border:2px solid var(--green);border-radius:5px;padding:4px 12px;transform:rotate(-3deg);margin-bottom:8px;letter-spacing:.01em}
+.grade .what b{display:block;font-weight:600;font-size:16px;margin-bottom:2px}.grade .what span{color:var(--muted);font-size:14px}
+
+/* one row per part of the marking key */
+.rows{border-top:1px solid var(--line);margin:0 0 8px}
+.row{display:grid;grid-template-columns:200px 96px minmax(0,1fr);gap:6px 24px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.row h3{margin:2px 0 0;font-size:14px;font-weight:600}
+.row .sc{font:500 22px/1 var(--read);font-variant-numeric:tabular-nums}.row .sc small{font:400 13px var(--ui);color:var(--muted)}
+.dots{display:flex;gap:4px;margin-top:7px}.dots i{width:9px;height:9px;border-radius:50%;border:1.25px solid var(--ink2)}.dots i.on{background:var(--ink);border-color:var(--ink)}
+.row p{margin:0;font:16px/1.6 var(--read);color:var(--ink)}
+.why{font:17px/1.65 var(--read);max-width:66ch;margin-top:12px}
+.why p{margin:0 0 12px}
+.earlier{background:var(--redsoft);border-radius:var(--r);padding:10px 14px;margin:16px 0;max-width:66ch;font-size:14px}
+.earlier b{color:var(--red);font-weight:600}
+.decide{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:28px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+.decide .act{margin-right:6px}
+.decide .txt{border:1px solid var(--line2);padding:0 14px}
+.decide .txt[aria-expanded=true]{border-color:var(--ink2)}
+.panel{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:18px;margin:10px 0 12px;max-width:720px}
+.panel label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.panel .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;align-items:end}
+.scores label{font-size:13px;font-weight:500;color:var(--muted);min-height:3em;display:flex;align-items:flex-end}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:9px 11px;min-height:44px;transition:border-color .12s,box-shadow .12s}
+input:hover,textarea:hover{border-color:#C6C6C0}
+input:focus,textarea:focus{outline:0;border-color:var(--ink2);box-shadow:0 0 0 3px rgba(37,36,31,.10)}
+input[type=number]{font:500 20px var(--read);font-variant-numeric:tabular-nums}
+textarea{min-height:96px;font:16px/1.5 var(--read)}
+::placeholder{color:var(--faint)}
+.views{margin-top:30px}
+.views .lbl{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:6px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--side);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg .txt{min-height:38px;padding:0 12px;border-radius:5px}
+.seg .txt[aria-expanded=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line2),0 1px 2px rgba(15,15,15,.06)}
+@media(pointer:coarse){.seg .txt{min-height:44px}.sitem{min-height:44px}}
+.pane{margin-top:14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);overflow:hidden}
+.pane .bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:4px 6px 4px 16px;border-bottom:1px solid var(--line);background:var(--side)}
+.pane .bar b{font-size:14px;font-weight:600}
+.pane .bar a{font-size:13px;color:var(--muted);padding:12px 6px}.pane .bar a:hover{color:var(--ink)}
+.pane iframe{display:block;width:100%;height:480px;border:0;background:var(--bg)}
+.working{font-size:17px;max-width:60ch;display:flex;gap:12px;align-items:baseline;margin:30px 0 4px}
+.working .dot{width:9px;height:9px;background:var(--ink2);transform:translateY(-1px)}
+@keyframes pulse{to{opacity:.25}}
+.err{color:var(--red);font-weight:500;margin:10px 0}
+.err:empty{margin:0}
+
+/* new essay form */
+.form{max-width:720px;margin-top:18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:4px 16px;padding:20px 0;border-top:1px solid var(--line)}
+.step .num{width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:1px}
+.step.done .num{background:var(--ink);border-color:var(--ink);color:#fff}
+.step h3{margin:2px 0 6px;font-size:15px;font-weight:600}
+.step .fl{display:block;color:var(--muted);font-size:13.5px;margin:0 0 6px}
 .file{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.file input:focus-visible+.name,.file label:has(+input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
-.file .name{color:var(--pencil)}
-.topictext{font-family:var(--read);font-size:17px;margin:4px 0 0;max-width:62ch}
-.meter{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:15px;color:var(--pencil)}
-.meter .track{flex:1;max-width:320px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red)}
+.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.file label:has(+input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.file .name{color:var(--muted);font-size:14px}
+.topictext{font:16px/1.55 var(--read);margin:4px 0 0;max-width:62ch}
+.meter{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.meter b{font-weight:600;color:var(--ink)}
+.meter .track{flex:1;min-width:120px;max-width:280px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red)}
 .meter.ok i{background:var(--green)}
-.send{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
-.send .why2{color:var(--pencil)}
-dialog{border:0;border-radius:12px;padding:24px;max-width:400px;width:92vw;color:var(--ink);box-shadow:0 24px 70px #1F2A4466}
-dialog::backdrop{background:#1F2A4488}
-dialog h3{margin:0 0 6px;font-size:20px}
-@media(max-width:820px){.officeband{order:-1}.desk{grid-template-columns:1fr;gap:0}.list{order:0;padding:4px 0 0}.list h2{display:none}.runs{grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;padding:2px 2px 6px}.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-wrap:wrap;gap:8px 16px}
- .main{padding:24px 18px 30px 40px;margin-top:14px;background-image:linear-gradient(to right,transparent 26px,var(--margin) 26px,var(--margin) 27.5px,transparent 27.5px),repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px)}
- .row{grid-template-columns:1fr auto}.row p{grid-column:1/-1}.desk{padding:0 10px}}
-@media(prefers-reduced-motion:reduce){.working .dot{animation:none}.circle.draw path{animation:none;stroke-dashoffset:0}}
+.send{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.panel .send,dialog .send{border-top:0;padding-top:0;margin-top:14px}
+.send .why2{color:var(--muted);font-size:14px}
+/* one exam: the grade list */
+.bar2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px}
+.list{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+.list th{font-weight:500;font-size:13px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2)}
+.list td{padding:0 10px;height:46px;border-bottom:1px solid var(--line)}
+.list .r{text-align:right;font-variant-numeric:tabular-nums}.list td.r.gr{font:500 20px/1 var(--read)}
+.list td:first-child{padding-left:0}.list .txt{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;padding:0 6px}
+.list tfoot td{font-weight:600;border-bottom:0}.list .old{color:var(--muted)}.list small{display:block;color:var(--muted);font-size:12.5px;font-family:var(--ui)}
+.filed{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.filed label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.filed .del{margin-left:auto}
+select.sel{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:0 10px;min-height:44px;max-width:100%}
+.field{display:grid;gap:6px;margin:0 0 18px}.field>label{font-weight:600;font-size:14px}.field .meta{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px}
+@media(max-width:560px){.two{grid-template-columns:1fr;gap:0}.list .w{display:none}}
+dialog{border:0;border-radius:10px;padding:22px 24px;max-width:420px;width:92vw;color:var(--ink);box-shadow:var(--pop);font:15px/1.5 var(--ui)}
+dialog::backdrop{background:rgba(15,15,15,.4)}
+dialog h3{margin:0 0 6px;font-size:17px;font-weight:600}
+
+/* ---------- narrow screens: the sidebar becomes a drawer ---------- */
+.scrim{display:none}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ .mbar{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 8px;min-height:52px}
+ .mbar .ttl{font-weight:600;font-size:14px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mbar .txt{padding:0 10px}
+ .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s;box-shadow:var(--pop)}
+ body.drawer .side{transform:none;visibility:visible;transition:transform .2s ease}
+ body.drawer .scrim{display:block;position:fixed;inset:0;z-index:30;background:rgba(15,15,15,.32)}
+ .main{padding:28px 18px 80px}
+ .ptitle{font-size:28px}
+ .props>div{grid-template-columns:128px minmax(0,1fr)}.props dt{overflow-wrap:anywhere;hyphens:auto}
+ .officeband,.closer,.main{scroll-margin-top:60px}
+ .row{grid-template-columns:1fr auto}.row p{grid-column:1/-1}
+ .scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .officeband .bar{padding:4px 10px}.bandbody{padding:0 0 10px}
+ .demo{padding:9px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.dot.run{animation:none}.circle.draw path{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<header class="top"><div style="margin-right:auto"><a class="brand" href="/">Agent Essay Grader</a><h1>Marking desk</h1></div><span class="mode" id="mode">Checking…</span>
-<nav aria-label="Pages"><a href="/view/all">Progress</a><a href="/office" target="_blank">Agent office</a></nav></header>
-<div class="desk">
-<section class="officeband" aria-label="The examiners at work"><div class="bar"><b>The examiners at work</b><a href="/office" target="_blank">Open full screen</a></div>
-<iframe id="officeFrame" title="Agent office: the examiners at work, live" src="/office?embed=1"></iframe></section>
-<aside class="list" aria-label="Essays">
-<h2>Your stack</h2>
-<button class="out new" id="newBtn">New essay</button>
-<ul class="runs" id="runs"></ul>
-<p class="empty-list" id="noRuns">No essays marked yet.</p>
+<div class="app">
+<aside class="side" id="side" aria-label="Sidebar" data-i18n-attr="aria-label:common.sidebar">
+ <a class="ws" href="/"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8.6 2.4C4.6 2 2 4.3 2.2 7.6c.2 3.6 3.4 5.6 6.4 5.4 3.4-.2 5.4-2.6 5.2-5.4C13.6 4.4 11 2.2 7.4 2.6"/></svg></span><span data-i18n="common.product">Agent Essay Grader</span></a>
+ <button class="sitem newb" id="newBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span data-i18n="common.newEssay">New essay</span></button>
+ <button class="sitem newb" id="newExamBtn" style="margin-top:-6px"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 2H14v6.5H2zM8 8v3.5M6.2 9.8h3.6"/></svg><span data-i18n="exam.new">New exam</span></button>
+ <nav aria-label="Pages" data-i18n-attr="aria-label:common.pages" style="display:grid;gap:1px">
+  <a class="sitem" href="/" aria-current="page"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6 8h4.5M6 10.5h3"/></svg><span data-i18n="common.navDesk">Marking desk</span></a>
+  <a class="sitem" href="/office"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="9" rx="5.5" ry="3"/><path d="M8 2.5v2.2M3.2 4.5l1.3 1.6M12.8 4.5l-1.3 1.6"/></svg><span data-i18n="common.navOffice">Agent office</span></a>
+  <a class="sitem" href="/view/all"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4 11l3-3.5 2.5 2 3.5-5"/></svg><span data-i18n="common.navProgress">Progress</span></a>
+ </nav>
+ <h2 class="sh"><span data-i18n="exam.classes">Your classes</span></h2>
+ <ul class="tree" id="runs"></ul>
+ <p class="empty-list" id="noRuns" data-i18n="exam.noClasses">No exams yet. Create one to start.</p>
+ <div class="sfoot">
+  <a class="sitem" href="/settings"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3"/></svg><span data-i18n="common.navSettings">Settings</span></a>
+  <a class="sitem" href="/key"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h4.5a1 1 0 0 1 1 1V13a1 1 0 0 0-1-1H3zM13 3.5H8.5a1 1 0 0 0-1 1V13a1 1 0 0 1 1-1H13z"/></svg><span data-i18n="common.navKey">Marking key</span></a>
+  <label class="langrow"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M2.2 8h11.6M8 2.2c4 3.6 4 8 0 11.6M8 2.2c-4 3.6-4 8 0 11.6"/></svg><span class="vh" data-i18n="common.appLanguage">Language of the app</span><select data-lang-select></select></label>
+  <span class="mode" id="mode" data-i18n="common.checking">Checking…</span>
+ </div>
 </aside>
-<main class="main" id="main"></main>
+<div class="scrim" id="scrim" hidden></div>
+<div class="col">
+ <header class="mbar"><button class="txt" id="menuBtn" aria-expanded="false" aria-controls="side"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg><span class="vh" data-i18n="common.menu">Menu</span></button><span class="ttl" id="mTitle" data-i18n="common.navDesk">Marking desk</span></header>
+ <div id="bannerSlot"></div>
+ <section class="officeband" aria-labelledby="bandBtn">
+  <div class="bar"><button class="bandbtn" id="bandBtn" aria-expanded="true" aria-controls="bandBody"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg><span data-i18n="desk.band">The examiners at work</span></button>
+   <span class="bandnote" id="bandNote" aria-live="polite"></span><a href="/office" target="_blank" data-i18n="desk.fullScreen">Open full screen</a></div>
+  <div class="bandbody" id="bandBody"><iframe id="officeFrame" title="Agent office: the examiners at work, live" data-i18n-attr="title:desk.officeFrame" src="/office?embed=1"></iframe></div>
+ </section>
+ <main class="main" id="main"></main>
 </div>
-<dialog id="ask"><form method="dialog"><h3>Which student wrote this?</h3><p style="color:var(--pencil);margin:0 0 14px">The grade is filed under the student ID, so progress can be tracked. Use the ID, not the name.</p>
-<label for="sid2" style="font-weight:700;display:block;margin-bottom:6px">Student ID</label><input id="sid2" required autocomplete="off" placeholder="S-001">
-<div class="send"><button class="out" value="ok">Continue</button><button class="txt" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+</div>
+<dialog id="ask"><form method="dialog"><h3 data-i18n="desk.askTitle">Which student wrote this?</h3><p style="color:var(--muted);margin:0 0 14px;font-size:14px" data-i18n="desk.askText">The grade is filed under the student ID, so progress can be tracked. Use the ID, not the name.</p>
+<label for="sid2" style="font-weight:600;font-size:14px;display:block;margin-bottom:6px" data-i18n="desk.studentId">Student ID</label><input id="sid2" required autocomplete="off" placeholder="S-001">
+<div class="send"><button class="act" value="ok" data-i18n="desk.continue">Continue</button><button class="txt" value="cancel" formnovalidate data-i18n="common.cancel">Cancel</button></div></form></dialog>
+<dialog id="confirm"><form method="dialog"><h3 id="cTitle"></h3><p id="cText" style="margin:0 0 14px;color:var(--ink2)"></p><div class="send"><button class="act" value="ok" id="cOk"></button><button class="txt" value="cancel" data-i18n="common.cancel">Cancel</button></div></form></dialog>
 <script>
 {
+const _t=I18N.t; // every visible string is in static/i18n/en.json
+I18N.apply();
+
 const $=s=>document.querySelector(s);
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // word range written in the topic, e.g. 'Write 140 - 190 words'; same rule as the server
-const range=t=>{const m=/(\d{2,4})\s*(?:-|–|—|to)\s*(\d{2,4})\s*words/i.exec(t||'');return m?[+m[1],+m[2]].sort((a,b)=>a-b):null};
+const range=t=>{const m=/(\d{2,4})\s*(?:-|–|—|to|bis|à|a|and|und|et|ed|e)\s*(\d{2,4})\s*(?:words|wörter|worte|mots|parole)/i.exec(t||'');return m?[+m[1],+m[2]].sort((a,b)=>a-b):null};
 let LANG='English';
-const g1=x=>x==null||x===''?'–':Number(x).toFixed(1);
+// grades: one decimal, two for quarters (4.25, 4.75)
+const g1=x=>x==null||x===''?'–':(Math.round(Number(x)*100)%10?Number(x).toFixed(2):Number(x).toFixed(1));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DIMS=[['content','Content'],['communicative','Communicative Achievement'],['organisation','Organisation'],['language','Language']];
+// parts of the marking key; replaced by /api/info "dimensions" when the server sends them
+const FALL={content:'Content',communicative:'Communicative Achievement',organisation:'Organisation',language:'Language'};
+let DIMS=Object.entries(FALL),MAXD={};
+const maxOf=k=>MAXD[k]||5,maxTotal=()=>DIMS.reduce((s,[k])=>s+maxOf(k),0);
+let RD=DIMS; // parts of the essay on screen: the labels of the key it was marked with
+const keyOf=r=>{const k=r.key||{},p=r.pending||{};return {labels:k.labels||p.labels,weights:k.weights||p.weights,rounding:k.rounding||p.rounding||'decimal',name:k.name||p.key_name||''}};
+const runDims=r=>{const L=keyOf(r).labels;return L?DIMS.map(([k,l])=>[k,String(L[k]||l)]):DIMS};
+const eqW=w=>!w||new Set(Object.values(w)).size<=1;
+const STEP={decimal:.1,quarter:.25,half:.5};
+// grade from bands under a key: same maths as rubric.grade_for (weighted score, half-up rounding, 1-6)
+function gradeFor(sc,kk){const w=kk.weights||Object.fromEntries(DIMS.map(([k])=>[k,100/DIMS.length]));
+  const pct=DIMS.reduce((s,[k])=>s+(w[k]||0)*(+sc[k]||0)/maxOf(k),0),ex=1+5*pct/100,st=STEP[kk.rounding]||.1;
+  const g=Math.min(6,Math.max(1,Math.round(ex/st+1e-9)*st));return {pct:Math.round(pct*10)/10,grade:Math.round(g*100)/100,points:DIMS.reduce((s,[k])=>s+(+sc[k]||0),0)}}
+const val=(o,k,l)=>o?.[k]??o?.[l]??o?.[FALL[k]];
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const labelAlt=()=>[...new Set(RD.flatMap(([k,l])=>[l,FALL[k]]).filter(Boolean))].map(reEsc).join('|');
 const count=t=>t.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
-let runs={},sel=null,mode='new',open={},topic='',topicFile='',essay='',essayFile=null;
-try{topic=localStorage.getItem('topic')||'';topicFile=localStorage.getItem('topicFile')||''}catch(e){}
-
+let runs={},exams={},keys=[],sel=null,mode='new',open={},forExam='',essay='',essayFile=null;
 const gradeOf=r=>r.decision&&r.decision.action!=='reject'?r.decision.final_grade:r.pending?.proposal?.['Grade (1-6)'];
-const statusOf=r=>({waiting:'Needs your decision',done:'Approved',error:'Stopped with an error'})[r.status]||'Being marked';
+const kindOf=r=>({waiting:'wait',done:'done',error:'err'})[r.status]||'run';
+const statusOf=r=>_t(r.status==='error'?'common.stopped':`desk.status.${['waiting','done'].includes(r.status)?r.status:'run'}`);
+const pointsOf=(t,pct,eq)=>eq?_t('common.points',{points:t}):_t('common.weighted',{percent:pct});
 
+// ---------- sidebar ----------
+const EARLIER='earlier'; // essays sent before exams existed
+const cmp=new Intl.Collator(undefined,{numeric:true}).compare;
+const exOf=r=>exams[r.exam_id]?r.exam_id:EARLIER;
+const day=d=>d?new Date(d+'T12:00').toLocaleDateString(I18N.lang==='en'?'en-GB':I18N.lang,{day:'numeric',month:'short',year:'numeric'}):'';
+const runsOf=id=>Object.values(runs).filter(r=>exOf(r)===id).sort((a,b)=>cmp(a.student_id,b.student_id)||a.created.localeCompare(b.created));
+const byClass=()=>{const c={};for(const e of Object.values(exams))(c[e.class_name]??=[]).push(e);
+  return Object.entries(c).sort((a,b)=>cmp(a[0],b[0])).map(([n,l])=>[n,l.sort((a,b)=>b.date.localeCompare(a.date)||cmp(a.title,b.title))])};
+const examName=e=>`${e.class_name}, ${e.title}, ${day(e.date)}`;
+let unfolded={};try{unfolded=JSON.parse(localStorage.getItem('unfolded')||'{}')}catch(_){}
+const unfold=(k,o)=>{unfolded[k]=o;try{localStorage.setItem('unfolded',JSON.stringify(unfolded))}catch(_){}};
+const reveal=id=>{unfold('e:'+id,true);if(exams[id])unfold('c:'+exams[id].class_name,true)};
+const ARROW='<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
 function list(){
-  const L=Object.values(runs).sort((a,b)=>(b.status==='waiting')-(a.status==='waiting')||b.created.localeCompare(a.created));
-  $('#noRuns').hidden=L.length>0;
-  $('#runs').innerHTML=L.map(r=>{const g=gradeOf(r);return `<li><button data-run="${esc(r.run_id)}" aria-current="${mode==='run'&&sel===r.run_id}">
-   <span class="sid">${esc(r.student_id)}</span><span class="g">${g==null?'':g1(g)}</span>
-   <span class="st ${r.status==='waiting'?'wait':''}">${esc(statusOf(r))}</span></button></li>`}).join('');
+  const L=Object.values(runs);
+  const waits=l=>{const n=l.filter(r=>r.status==='waiting').length;return n?`<span class="n" title="${esc(_t('desk.waiting',{n}))}">${n}<span class="vh"> ${esc(_t('desk.status.waiting'))}</span></span>`:''};
+  const student=r=>{const g=gradeOf(r),k=kindOf(r);return `<li><button data-run="${esc(r.run_id)}" aria-current="${mode==='run'&&sel===r.run_id}" title="${esc(statusOf(r))}"><span class="dot ${k}" aria-hidden="true"></span><span class="nm">${esc(r.student_id)}<span class="vh">, ${esc(statusOf(r))}</span></span><span class="g">${g==null?'':g1(g)}</span></button></li>`};
+  const exam=(id,title,sub)=>{const l=runsOf(id),o=!!unfolded['e:'+id];return `<li><button data-exam="${esc(id)}" aria-expanded="${o}" aria-current="${mode==='exam'&&sel===id}">${ARROW}<span class="nm">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</span>${waits(l)}</button>${o?`<ul>${l.map(student).join('')||`<li class="none">${esc(_t('exam.noEssays'))}</li>`}</ul>`:''}</li>`};
+  const old=runsOf(EARLIER),C=byClass(),had=document.activeElement?.closest?.('#runs button');
+  $('#noRuns').hidden=C.length>0||old.length>0;
+  $('#runs').innerHTML=C.map(([n,l])=>{const o=unfolded['c:'+n]!==false;return `<li class="cls"><button data-cls="${esc(n)}" aria-expanded="${o}">${ARROW}<span class="nm">${esc(n)}</span>${o?'':waits(l.flatMap(e=>runsOf(e.id)))}</button>${o?`<ul>${l.map(e=>exam(e.id,e.title,day(e.date))).join('')}</ul>`:''}</li>`}).join('')
+    +(old.length?`<li class="cls"><ul style="margin-left:0">${exam(EARLIER,_t('exam.earlier'),'')}</ul></li>`:'');
+  if(had){const k=['run','exam','cls'].find(k=>k in had.dataset);if(k)[...document.querySelectorAll(`#runs [data-${k}]`)].find(b=>b.dataset[k]===had.dataset[k])?.focus()}
+  $('#newExamBtn').setAttribute('aria-current',mode==='edit'&&!sel);
   $('#newBtn').setAttribute('aria-current',mode==='new');
+  const desk=document.querySelector('.side nav a[href="/"]');if(mode==='new'||(mode==='edit'&&!sel))desk.removeAttribute('aria-current');else desk.setAttribute('aria-current','page');
+  const nRun=L.filter(r=>kindOf(r)==='run').length,nWait=L.filter(r=>r.status==='waiting').length;
+  $('#bandNote').innerHTML=nRun?`<span class="dot run" aria-hidden="true"></span>${esc(_t('desk.beingMarked',{n:nRun}))}`:nWait?`<span class="dot wait" aria-hidden="true"></span>${esc(_t('desk.waiting',{n:nWait}))}`:'';
 }
-function bands(scores,notes={}){return `<div class="rows">${DIMS.map(([k,l])=>{const v=scores[l]??scores[k];return `<div class="row"><h3>${l}</h3><div><div class="sc">${esc(v)} <small>of 5</small></div><div class="dots" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</div></div><p>${esc(notes[k]||'')}</p></div>`}).join('')}</div>`}
-function views(r){const v=[['report','Report'],['notes','Essay notes'],['conversation','Round-table debate'],['audit','Audit log'],['original','Original essay']];
-  return `<div class="views" role="group" aria-label="Look closer"><span>Look closer before you decide</span>${v.map(([t,l])=>`<button class="txt" data-closer="${t}" aria-expanded="false" aria-controls="closer">${l}</button>`).join('')}</div>
-  <section class="pane closer" id="closer" hidden><div class="bar"><b id="closerTitle"></b><span><a id="closerTab" target="_blank" href="#">Open in its own tab</a> <button class="txt" id="closerX">Close</button></span></div><iframe id="closerFrame" title="Details"></iframe></section>`}
+// drawer on narrow screens
+const drawer=o=>{if(document.body.classList.contains('drawer')===o)return;document.body.classList.toggle('drawer',o);$('#menuBtn').setAttribute('aria-expanded',o);$('#scrim').hidden=!o;
+  if(o)$('#newBtn').focus();else if($('#side').contains(document.activeElement))$('#menuBtn').focus()};
+$('#menuBtn').onclick=()=>drawer(!document.body.classList.contains('drawer'));
+$('#scrim').onclick=()=>drawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer'))drawer(false)});
+// the office band folds away; the choice is remembered
+const bandOpen=()=>$('#bandBtn').getAttribute('aria-expanded')==='true';
+const showBand=o=>{$('#bandBtn').setAttribute('aria-expanded',o);$('#bandBody').hidden=!o};
+const setBand=o=>{showBand(o);autoFold=false;try{localStorage.setItem('officeOpen',o?'1':'0')}catch(_){}};
+let autoFold=false; // before the first essay the office is empty: it stays folded and opens when the first one is sent
+{let o=true;try{o=localStorage.getItem('officeOpen')!=='0'}catch(_){}showBand(o)}
+$('#bandBtn').onclick=()=>{setBand(!bandOpen());document.querySelectorAll('[data-showband]').forEach(b=>b.hidden=bandOpen())};
+
+// ---------- one essay ----------
+function bands(scores,notes={}){return `<div class="rows">${RD.map(([k,l])=>{const v=val(scores,k,l),m=maxOf(k);return `<div class="row"><h3>${esc(l)}</h3><div><div class="sc">${esc(v)} <small>${esc(_t('desk.ofMax',{max:m}))}</small></div><div class="dots" aria-hidden="true">${Array.from({length:m},(_,i)=>`<i class="${i+1<=v?'on':''}"></i>`).join('')}</div></div><p>${esc(notes[k]||'')}</p></div>`}).join('')}</div>`}
+function views(r){
+  return `<div class="views" role="group" aria-labelledby="lcl"><span class="lbl" id="lcl">${esc(_t(r.status==='done'?'desk.lookCloserDone':'desk.lookCloser'))}</span><div class="seg">${['report','notes','conversation','audit','original'].map(t=>`<button class="txt" data-closer="${t}" aria-expanded="false" aria-controls="closer">${esc(_t('desk.views.'+t))}</button>`).join('')}</div></div>
+  <section class="pane closer" id="closer" hidden><div class="bar"><b id="closerTitle"></b><span><a id="closerTab" target="_blank" href="#">${esc(_t('desk.ownTab'))}</a> <button class="txt" id="closerX">${esc(_t('common.close'))}</button></span></div><iframe id="closerFrame" title="${esc(_t('desk.details'))}"></iframe></section>`}
 const closer={}; // run id -> section open below "Look closer"
 const drawn=new Set(); // grades already circled in this visit: the red pen draws once
-const circled=(g,key,label)=>{const d=!drawn.has(key);drawn.add(key);return `<div class="circle ${d?'draw':''}" role="img" aria-label="${label} ${g1(g)}"><span class="big">${g1(g)}</span>
+const circled=(g,key,label)=>{const d=!drawn.has(key);drawn.add(key);return `<div class="circle ${d?'draw':''}" role="img" aria-label="${esc(label)} ${g1(g)}"><span class="big">${g1(g)}</span>
   <svg viewBox="0 0 180 132" aria-hidden="true"><path d="M100 10 C 42 4, 6 32, 10 68 C 14 108, 66 126, 110 120 C 156 114, 176 82, 170 50 C 164 20, 124 6, 82 12"/></svg></div>`};
 // the Master Teacher's reasoning, cut into one short note per part of the key
-function notesOf(text){const out={};String(text||'').split(/\n\s*\n|(?<=\.)\s+(?=(?:Content|Communicative Achievement|Organisation|Language)\s*[–:-])/).forEach(par=>{
-  const d=DIMS.find(([k,l])=>par.trim().startsWith(l));if(!d||out[d[0]])return;
+const dimOf=t=>RD.find(([k,l])=>t.startsWith(l)||(FALL[k]&&t.startsWith(FALL[k])));
+function notesOf(text){const out={};String(text||'').split(new RegExp(`\\n\\s*\\n|(?<=\\.)\\s+(?=(?:${labelAlt()})\\s*[–:-])`)).forEach(par=>{
+  const d=dimOf(par.trim());if(!d||out[d[0]])return;
   const body=par.replace(/^[^:]*:\s*/,'').replace(/\s+/g,' ').trim(),sent=body.match(/[^.!?]+[.!?]+(\s|$)/g)||[body];
   let n='';for(const x of sent){if(n&&(n+x).length>230)break;n+=x}out[d[0]]=n.trim()});return out}
 function openCloser(r,t,scroll){const sec=$('#closer');if(!sec)return;closer[r.run_id]=t||'';
@@ -196,116 +370,250 @@ function openCloser(r,t,scroll){const sec=$('#closer');if(!sec)return;closer[r.r
   const url=`/view/${encodeURIComponent(r.run_id)}#${t}`,f=$('#closerFrame');
   $('#closerTitle').textContent=document.querySelector(`[data-closer="${t}"]`).textContent;$('#closerTab').href=url;
   sec.hidden=false;f.style.height='480px';f.contentWindow.location.replace(`/view/${encodeURIComponent(r.run_id)}?embed=1#${t}`); // replace: no extra Back steps
-  if(scroll)sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='openRun'&&runs[e.data.run_id]&&e.source===$('#officeFrame')?.contentWindow){select(e.data.run_id);$('#main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
-  if(e.origin!==location.origin||!e.data||e.data.type!=='embedHeight')return;const f=$('#closerFrame');if(f&&e.source===f.contentWindow)f.style.height=Math.max(200,Math.ceil(e.data.h))+'px';const o=$('#officeFrame');if(o&&e.source===o.contentWindow)o.style.height=Math.max(300,Math.ceil(e.data.h))+'px'});
+  if(scroll)sec.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='openRun'&&runs[e.data.run_id]&&e.source===$('#officeFrame')?.contentWindow){select(e.data.run_id);$('#main').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});return}
+  if(e.origin!==location.origin||!e.data||e.data.type!=='embedHeight')return;const f=$('#closerFrame');if(f&&e.source===f.contentWindow)f.style.height=Math.max(200,Math.ceil(e.data.h))+'px';const o=$('#officeFrame');if(o&&e.source===o.contentWindow&&e.data.h>0)o.style.height=Math.max(300,Math.ceil(e.data.h))+'px'});
 
+const crumb=id=>`<div class="crumb">${exams[id]?esc(exams[id].class_name)+' / ':''}<a href="#exam-${esc(id)}">${esc(exams[id]?`${exams[id].title}, ${day(exams[id].date)}`:_t('exam.earlier'))}</a></div>`;
+function ask(title,text,ok){$('#cTitle').textContent=title;$('#cText').textContent=text;$('#cOk').textContent=ok;const d=$('#confirm');d.returnValue='';d.showModal();
+  return new Promise(res=>d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true}))}
+// one request to the server: the answer, or the error in the language of the page
+async function call(method,url,body){try{const r=await fetch(url,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const j=await r.json();
+  return r.ok?{ok:j}:{err:I18N.server(typeof j.detail==='string'?j.detail:'')||_t('desk.unreadable')}}catch(_){return {err:_t('common.offline')}}}
+// move or delete, below every essay that is not being marked at the moment
+function filed(r){if(kindOf(r)==='run')return '';const to=byClass().flatMap(([,l])=>l).filter(e=>e.id!==exOf(r));
+  return `<div class="filed">${to.length?`<div><label for="moveTo">${esc(_t('exam.moveTo'))}</label><select class="sel" id="moveTo"><option value="">${esc(_t('exam.choose'))}</option>${to.map(e=>`<option value="${esc(e.id)}">${esc(examName(e))}</option>`).join('')}</select></div><button class="out" id="move">${esc(_t('exam.move'))}</button>`:''}<button class="txt del" id="del">${esc(_t('exam.deleteEssay'))}</button></div><div class="err" id="err2" role="alert"></div>`}
 function showRun(r){
-  const head=`<h2>${esc(r.student_id)}</h2><details class="topic"><summary title="Show the whole topic">${esc(r.topic)}</summary></details><div class="meta">${esc(r.words)} words, sent ${esc(r.created)}</div>`;
+  const k=kindOf(r);RD=runDims(r);const KK=keyOf(r),EQ=eqW(KK.weights);
+  const head=`${crumb(exOf(r))}<h1 class="ptitle">${esc(r.student_id)}</h1>
+  <dl class="props">
+   <div><dt>${esc(_t('desk.propTopic'))}</dt><dd><details class="topic"><summary title="${esc(_t('desk.showTopic'))}">${esc(r.topic)}</summary></details></dd></div>
+   <div><dt>${esc(_t('desk.propWords'))}</dt><dd>${esc(r.words)}</dd></div>
+   <div><dt>${esc(_t('desk.propSent'))}</dt><dd>${esc(r.created)}</dd></div>
+   ${KK.name?`<div><dt>${esc(_t('common.navKey'))}</dt><dd><a href="/key">${esc(KK.name)}</a>${EQ?'':` <span class="meta">${esc(Object.values(KK.weights).map(x=>x+'%').join(' / '))}</span>`}</dd></div>`:''}
+   <div><dt>${esc(_t('desk.propStatus'))}</dt><dd><span class="chip ${k}"><span class="dot ${k}" aria-hidden="true"></span>${esc(statusOf(r))}</span></dd></div>
+  </dl><hr class="divider">`;
   let body='';
   if(r.status==='waiting'&&r.pending){
-    const p=r.pending,pr=p.proposal,g=pr['Grade (1-6)'],id=r.run_id,o=open[id]||'';
-    const paras=String(p.rationale||'').split(/(?<=\.)\s+(?=(?:Content|Communicative Achievement|Organisation|Language):)/);
-    body=`<div class="grade">${circled(g,id+'/'+(p.round||1),'Proposed grade')}<div class="what"><b>Proposed grade${(p.round||1)>1?`, round ${esc(p.round)}`:''}</b><span>${esc(pr['Total /20'])} of 20 points from the four examiners</span></div></div>
-    ${bands(pr,notesOf(p.rationale))}
+    const p=r.pending,pr=p.proposal,g=pr['Grade (1-6)'],id=r.run_id,o=open[id]||'',sc=p.scores||pr;
+    const paras=String(p.rationale||'').split(new RegExp(`(?<=\\.)\\s+(?=(?:${labelAlt()}):)`));
+    body=`<div class="grade">${circled(g,id+'/'+(p.round||1),_t('desk.proposed'))}<div class="what"><b>${esc((p.round||1)>1?_t('desk.proposedRound',{round:p.round}):_t('desk.proposed'))}</b><span>${esc(EQ?_t('desk.pointsFrom',{points:pr['Total /20'],examiners:RD.length}):_t('desk.weightedFrom',{percent:pr['Weighted %'],examiners:RD.length}))}</span></div></div>
+    <h2 class="h3">${esc(_t('common.navKey'))}</h2>${bands(sc,notesOf(p.rationale))}
     <div class="why" id="why" hidden>${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
-    <button class="txt" id="more" aria-expanded="false">Read the full reasoning</button>
-    ${(p.earlier_feedback||[]).length?`<div class="earlier"><b>Your earlier feedback</b><br>${p.earlier_feedback.map(esc).join('<br>')}</div>`:''}
-    <div class="decide"><button class="act" data-do="approve">Approve grade ${g1(g)}</button>
-     <button class="txt" data-open="change" aria-expanded="${o==='change'}">Change scores</button>
-     <button class="txt" data-open="reject" aria-expanded="${o==='reject'}">Send back with feedback</button></div>
-    <div class="panel" id="p-change" ${o==='change'?'':'hidden'}><p class="hint">Your scores replace the table's. The grade is worked out from them.</p>
-     <div class="scores">${DIMS.map(([k,l])=>`<div><label for="s-${k}">${l}</label><input type="number" min="0" max="5" id="s-${k}" value="${esc(pr[l])}"></div>`).join('')}</div>
-     <label for="cm">Note for the record (optional)</label><input id="cm">
-     <div class="send"><button class="out" data-do="override">Save my scores</button><span class="why2" id="newgrade" aria-live="polite"></span></div></div>
-    <div class="panel" id="p-reject" ${o==='reject'?'':'hidden'}><label for="fb">What should the table reconsider?</label>
-     <p class="hint">The examiners debate again with your words, then the Master Teacher proposes a new grade.</p>
-     <textarea id="fb" placeholder="Language is too harsh: the spelling errors do not stop the reader understanding."></textarea>
-     <div class="send"><button class="out" data-do="reject">Send back to the table</button></div></div>
+    <button class="txt" id="more" aria-expanded="false">${esc(_t('desk.readMore'))}</button>
+    ${(p.earlier_feedback||[]).length?`<div class="earlier"><b>${esc(_t('desk.earlier'))}</b><br>${p.earlier_feedback.map(esc).join('<br>')}</div>`:''}
+    <div class="decide"><button class="act" data-do="approve">${esc(_t('common.approveGrade',{grade:g1(g)}))}</button>
+     <button class="txt" data-open="change" aria-expanded="${o==='change'}">${esc(_t('desk.change'))}</button>
+     <button class="txt" data-open="reject" aria-expanded="${o==='reject'}">${esc(_t('common.sendBack'))}</button></div>
+    <div class="panel" id="p-change" ${o==='change'?'':'hidden'}><p class="hint">${esc(_t('desk.changeHint'))}</p>
+     <div class="scores">${RD.map(([k,l])=>`<div><label for="s-${k}">${esc(l)}</label><input type="number" inputmode="numeric" step="1" min="0" max="${maxOf(k)}" id="s-${k}" value="${esc(val(sc,k,l))}"></div>`).join('')}</div>
+     <label for="cm">${esc(_t('desk.note'))}</label><input id="cm">
+     <div class="send"><button class="out" data-do="override">${esc(_t('desk.save'))}</button><span class="why2" id="newgrade" aria-live="polite"></span></div></div>
+    <div class="panel" id="p-reject" ${o==='reject'?'':'hidden'}><label for="fb">${esc(_t('common.reconsider'))}</label>
+     <p class="hint">${esc(_t('desk.rejectHint'))}</p>
+     <textarea id="fb" placeholder="${esc(_t('desk.rejectExample'))}"></textarea>
+     <div class="send"><button class="out" data-do="reject">${esc(_t('common.sendTable'))}</button></div></div>
     <div class="err" id="err" role="alert"></div>${views(r)}`;
   }else if(r.status==='done'){
     const d=r.decision||{};
-    body=`<div class="grade">${circled(d.final_grade,r.run_id+'/done','Approved grade')}<div class="what"><span class="stamp">${d.action==='override'?'Approved with your scores':'Approved'}</span><br><span>${esc(d.final_total)} of 20 points${r.round>1?`, after ${r.round-1} re-mark${r.round>2?'s':''}`:''}</span></div></div>
-    ${d.final?bands(Object.fromEntries(DIMS.map(([k,l])=>[l,d.final[k]])),notesOf(r.pending?.rationale)):''}${d.comment?`<p class="why">${esc(d.comment)}</p>`:''}${views(r)}`;
+    body=`<div class="grade">${circled(d.final_grade,r.run_id+'/done',_t('desk.approvedGrade'))}<div class="what"><span class="stamp">${esc(d.action==='override'?_t('desk.approvedMine'):_t('desk.approved'))}</span><br><span>${esc(r.round>1?_t('desk.afterRemarks',{n:r.round-1,points:pointsOf(d.final_total,d.final_percent,EQ)}):pointsOf(d.final_total,d.final_percent,EQ))}</span></div></div>
+    ${d.final?`<h2 class="h3">${esc(_t('common.navKey'))}</h2>`+bands(d.final,notesOf(r.rationale||r.pending?.rationale)):''}${d.comment?`<p class="why">${esc(d.comment)}</p>`:''}${views(r)}`;
   }else if(r.status==='error'){
-    body=`<p class="err" style="margin-top:24px">Marking stopped: ${esc(r.error)}</p><p>Send the essay again from New essay. If it stops again, the server window shows the full message.</p>`;
+    body=`<p class="err" style="margin-top:24px">${esc(_t('desk.markingStopped',{error:I18N.server(r.error)}))}</p><p>${esc(_t('desk.stoppedHelp'))}</p><div class="decide"><button class="act" id="retry">${esc(_t('desk.retry'))}</button></div><div class="err" id="err" role="alert"></div>`;
   }else{
-    body=`<p class="working" style="margin-top:28px"><span class="dot"></span>The examiners are ${r.round>1?`debating again with your feedback (round ${esc(r.round)})`:'reading and debating the essay'}. This takes a few minutes.</p>
-    <p class="meta">Watch them at the round table in the office above.</p>`;
+    body=`<p class="working"><span class="dot run" aria-hidden="true"></span><span>${esc((r.round||1)>1?_t('desk.workingAgain',{round:r.round}):_t('desk.working'))}</span></p>
+    <p class="meta">${esc(_t('desk.watchAbove'))} <button class="txt" data-showband ${bandOpen()?'hidden':''}>${esc(_t('desk.showBand'))}</button></p>`;
   }
-  $('#main').innerHTML=head+body;
+  $('#main').innerHTML=head+body+filed(r);
+  document.title=`${r.student_id} – ${_t('common.navDesk')}`;$('#mTitle').textContent=r.student_id;
   wire(r);
 }
 function wire(r){
   document.querySelectorAll('[data-closer]').forEach(b=>b.onclick=()=>openCloser(r,closer[r.run_id]===b.dataset.closer?'':b.dataset.closer,true));
   $('#closerX')?.addEventListener('click',()=>{openCloser(r,'');document.querySelector('.views button')?.focus()});
   if(closer[r.run_id])openCloser(r,closer[r.run_id],false);
-  $('#more')?.addEventListener('click',e=>{const w=$('#why');w.hidden=!w.hidden;e.target.textContent=w.hidden?'Read the full reasoning':'Hide the full reasoning';e.target.setAttribute('aria-expanded',!w.hidden)});
+  document.querySelectorAll('[data-showband]').forEach(b=>b.onclick=()=>{setBand(true);b.hidden=true;$('.officeband').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})});
+  $('#more')?.addEventListener('click',e=>{const w=$('#why');w.hidden=!w.hidden;e.currentTarget.textContent=w.hidden?_t('desk.readMore'):_t('desk.readLess');e.currentTarget.setAttribute('aria-expanded',!w.hidden)});
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const k=b.dataset.open,cur=open[r.run_id]===k;open[r.run_id]=cur?'':k;
     document.querySelectorAll('[data-open]').forEach(x=>x.setAttribute('aria-expanded',!cur&&x.dataset.open===k));
-    $('#p-change').hidden=cur||k!=='change';$('#p-reject').hidden=cur||k!=='reject';if(!cur)(k==='reject'?$('#fb'):$('#s-content')).focus()});
-  const upd=()=>{const t=DIMS.reduce((s,[k])=>s+(+$('#s-'+k).value||0),0);const g=Math.round((t*5/20+1)*10+1e-9)/10;$('#newgrade').textContent=`${t} of 20 points, grade ${g.toFixed(1)}`};
-  if($('#s-content')){DIMS.forEach(([k])=>$('#s-'+k).addEventListener('input',upd));upd()}
+    $('#p-change').hidden=cur||k!=='change';$('#p-reject').hidden=cur||k!=='reject';if(!cur)(k==='reject'?$('#fb'):$('#s-'+DIMS[0][0])).focus()});
+  const KK=keyOf(r),EQ=eqW(KK.weights);
+  // a score counts only when it is a whole number in range: an empty field is never a 0
+  const scoreOf=k=>{const x=$('#s-'+k),raw=x.value.trim(),v=Number(raw);return raw===''||!Number.isInteger(v)||v<0||v>maxOf(k)?null:v};
+  const upd=()=>{if(DIMS.some(([k])=>scoreOf(k)===null)){$('#newgrade').textContent='';return}const sc=Object.fromEntries(DIMS.map(([k])=>[k,scoreOf(k)])),x=gradeFor(sc,KK);
+    $('#newgrade').textContent=EQ?_t('desk.newGrade',{points:x.points,max:maxTotal(),grade:g1(x.grade)}):_t('desk.newGradeWeighted',{percent:x.pct,grade:g1(x.grade)})};
+  if($('#s-'+DIMS[0][0])){DIMS.forEach(([k])=>$('#s-'+k)?.addEventListener('input',upd));upd()}
+  $('#move')?.addEventListener('click',async()=>{const to=$('#moveTo').value;if(!to){$('#err2').textContent=_t('exam.chooseFirst');$('#moveTo').focus();return}
+    const same=runsOf(to).some(x=>x.student_id===r.student_id),e=exams[to];
+    if(!await ask(_t('exam.moveTitle',{student:r.student_id,exam:examName(e)}),_t(same?'exam.moveTextSame':'exam.moveText',{student:r.student_id}),_t('exam.move')))return;
+    const x=await call('POST',`/api/runs/${r.run_id}/move`,{exam_id:to});if(x.err){$('#err2').textContent=x.err;return}
+    runs[r.run_id]=x.ok;reveal(to);render(true)});
+  $('#del')?.addEventListener('click',async()=>{
+    if(!await ask(_t('exam.deleteTitle',{student:r.student_id}),_t(r.status==='done'?'exam.deleteTextDone':'exam.deleteText'),_t('exam.deleteEssay')))return;
+    const x=await call('DELETE',`/api/runs/${r.run_id}`);if(x.err){$('#err2').textContent=x.err;return}
+    const id=exOf(r);delete runs[r.run_id];go('exam',id)});
+  $('#retry')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('#err').textContent='';
+    try{const res=await fetch(`/api/runs/${r.run_id}/retry`,{method:'POST'});if(!res.ok){$('#err').textContent=I18N.server((await res.json()).detail);b.disabled=false}}
+    catch(_){$('#err').textContent=_t('common.offline');b.disabled=false}});
   document.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
     const id=r.run_id,act=b.dataset.do;let value={action:'approve'};
-    if(act==='override'){value={action:'override',scores:{},comment:$('#cm').value};for(const [k] of DIMS){const v=+$('#s-'+k).value;if(!(v>=0&&v<=5)){$('#err').textContent='Each score must be between 0 and 5.';return}value.scores[k]=v}}
-    if(act==='reject'){const f=$('#fb').value.trim();if(!f){$('#err').textContent='Write what the table should reconsider before sending it back.';$('#fb').focus();return}value={action:'reject',feedback:f}}
+    if(act==='override'){value={action:'override',scores:{},comment:$('#cm').value};for(const [k] of DIMS){const v=scoreOf(k);if(v===null){$('#err').textContent=_t('desk.errRange',{max:maxOf(k)});$('#s-'+k).focus();return}value.scores[k]=v}}
+    if(act==='reject'){const f=$('#fb').value.trim();if(!f){$('#err').textContent=_t('desk.errFeedback');$('#fb').focus();return}value={action:'reject',feedback:f}}
     b.disabled=true;$('#err').textContent='';
     const res=await fetch(`/api/runs/${id}/resume`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
-    if(!res.ok){$('#err').textContent=(await res.json()).detail;b.disabled=false}else open[id]='';
+    if(!res.ok){$('#err').textContent=I18N.server((await res.json()).detail);b.disabled=false}else open[id]='';
   });
 }
 
+// ---------- new essay ----------
 function showNew(msg){
-  const okT=!!topic,n=count(essay),rg=range(topic),MIN=rg?rg[0]:20,okE=n>=MIN,long=rg&&n>rg[1];
-  $('#main').innerHTML=`<h2>New essay</h2><p class="meta" style="margin-bottom:8px">Upload the typed copy of the handwritten essay. Four examiners mark it against the writing key, then you decide.</p>
+  // choosing a file or an exam draws the form again: keep what was typed
+  const sid0=$('#sid')?.value||'';if($('#lang')?.value.trim())LANG=$('#lang').value.trim();
+  const all=byClass().flatMap(([,l])=>l),E=exams[forExam]||[...all].sort((a,b)=>b.created.localeCompare(a.created))[0];
+  if(!E){mode='edit';sel=null;showEdit(null);return}
+  forExam=E.id;
+  const topic=E.topic,n=count(essay),rg=range(topic),MIN=rg?rg[0]:20,okE=n>=MIN,long=rg&&n>rg[1];
+  $('#main').innerHTML=`<div class="crumb">${esc(_t('common.navDesk'))}</div><h1 class="ptitle">${esc(_t('common.newEssay'))}</h1><p class="lede">${esc(_t('desk.newLede'))}</p>
   <div class="form">
-  <div class="step ${okT?'done':''}"><span class="num">1</span><div><h3>Topic</h3>
-   ${okT?`<p class="topictext">${esc(topic)}</p><p class="meta">${esc(topicFile)}, kept for the next essays</p>`:'<p class="meta">The task the students answered, as a Word file.</p>'}
-   <div class="file" style="margin-top:10px"><label class="out" for="tfile">${okT?'Change topic':'Upload topic'}</label><input id="tfile" type="file" accept=".docx"></div></div></div>
-  <div class="step ${okE?'done':''}"><span class="num">2</span><div><h3>Essay</h3>
-   <div class="file"><label class="out" for="efile">${essayFile?'Change essay':'Upload essay'}</label><input id="efile" type="file" accept=".docx"><span class="name">${essayFile?esc(essayFile.name):'Word file (.docx)'}</span></div>
-   ${essayFile?`<div class="meter ${okE?'ok':''}"><div class="track"><i style="width:${Math.min(100,n/MIN*100)}%"></i></div><span><b>${n} words</b>${!okE?`, at least ${MIN} needed`:long?`, more than the ${rg[1]} the topic asks; the examiners will judge it`:rg?`, the topic asks ${rg[0]} to ${rg[1]}`:''}</span></div>`:''}</div></div>
-  <div class="step"><span class="num">3</span><div><h3>Student</h3><label for="sid" class="meta" style="display:block;margin-bottom:6px">Student ID, not the name</label><input id="sid" autocomplete="off" placeholder="S-001" style="max-width:240px">
-   <label for="lang" class="meta" style="display:block;margin:16px 0 6px">Language of the feedback</label><input id="lang" list="langs" autocomplete="off" value="${esc(LANG)}" style="max-width:240px">
+  <div class="step done"><span class="num">1</span><div><h3><label for="exSel">${esc(_t('exam.exam'))}</label></h3>
+   <select class="sel" id="exSel">${byClass().map(([c,l])=>`<optgroup label="${esc(c)}">${l.map(e=>`<option value="${esc(e.id)}" ${e.id===E.id?'selected':''}>${esc(examName(e))}</option>`).join('')}</optgroup>`).join('')}</select>
+   <details class="topic" style="margin-top:10px"><summary title="${esc(_t('desk.showTopic'))}">${esc(topic)}</summary></details><p class="meta">${esc(_t('common.navKey'))}: ${esc(E.key_name)}</p></div></div>
+  <div class="step ${okE?'done':''}"><span class="num">2</span><div><h3>${esc(_t('desk.stepEssay'))}</h3>
+   <div class="file"><label class="out" for="efile">${esc(essayFile?_t('desk.changeEssay'):_t('desk.uploadEssay'))}</label><input id="efile" type="file" accept=".docx"><span class="name">${essayFile?esc(essayFile.name):esc(_t('desk.wordFile'))}</span></div>
+   ${essayFile?`<div class="meter ${okE?'ok':''}"><div class="track"><i style="width:${Math.min(100,n/MIN*100)}%"></i></div><span><b>${esc(_t('desk.words',{n}))}</b>${esc(!okE?_t('desk.wordsAtLeast',{min:MIN}):long?_t('desk.wordsTooMany',{max:rg[1]}):rg?_t('desk.wordsAsked',{min:rg[0],max:rg[1]}):'')}</span></div>`:''}</div></div>
+  <div class="step"><span class="num">3</span><div><h3>${esc(_t('desk.stepStudent'))}</h3><label for="sid" class="fl">${esc(_t('desk.studentIdNotName'))}</label><input id="sid" value="${esc(sid0)}" autocomplete="off" placeholder="S-001" style="max-width:260px"><p class="meta" id="sidNote" aria-live="polite"></p>
+   <label for="lang" class="fl" style="margin-top:16px">${esc(_t('desk.feedbackLanguage'))}</label><input id="lang" list="langs" autocomplete="off" value="${esc(LANG)}" style="max-width:260px">
    <datalist id="langs">${['English','Italiano','Deutsch','Français','Español','Português','Nederlands'].map(l=>`<option value="${l}">`).join('')}</datalist></div></div>
-  <div class="send"><button class="act" id="send" ${okT&&okE?'':'disabled'}>Send to the examiners</button><span class="why2">${!okT?'Upload the topic first.':!essayFile?'Upload the essay.':!okE?'The essay is too short to mark.':''}</span></div>
+  <div class="send"><button class="act" id="send" ${okE?'':'disabled'}>${esc(_t('desk.send'))}</button><span class="why2">${esc(!essayFile?_t('desk.needEssay'):!okE?_t('desk.tooShort'):'')}</span></div>
   <div class="err" id="err" role="alert">${esc(msg||'')}</div></div>`;
-  $('#tfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=(await extract(f)).replace(/\s+/g,' ');if(!t)throw new Error('The topic file is empty.');topic=t;topicFile=f.name;
-    try{localStorage.setItem('topic',topic);localStorage.setItem('topicFile',f.name)}catch(_){};showNew()}catch(x){showNew(x.message)}};
+  document.title=`${_t('common.newEssay')} – ${_t('common.product')}`;$('#mTitle').textContent=_t('common.newEssay');
+  $('#exSel').onchange=e=>{forExam=e.target.value;showNew();$('#exSel').focus()};
+  const again=()=>{const v=$('#sid').value.trim();$('#sidNote').textContent=v&&runsOf(forExam).some(r=>r.student_id===v)?_t('exam.sameId',{student:v}):''};
+  $('#sid').oninput=again;again();
   $('#efile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{essay=await extract(f);essayFile=f;showNew()}catch(x){showNew(x.message)}};
   $('#send').onclick=async()=>{let sid=$('#sid').value.trim();if(!sid){sid=await askId();if(!sid)return}
-    const fd=new FormData();fd.append('topic',topic);fd.append('student_id',sid);fd.append('essay',essay);fd.append('file',essayFile);
+    const fd=new FormData();fd.append('exam_id',forExam);fd.append('student_id',sid);fd.append('essay',essay);fd.append('file',essayFile);
     LANG=$('#lang').value.trim()||LANG;fd.append('language',LANG);try{localStorage.setItem('lang',LANG)}catch(_){}
-    $('#send').disabled=true;const r=await fetch('/api/submit',{method:'POST',body:fd});const j=await r.json();
-    if(!r.ok){$('#err').textContent=j.detail;$('#send').disabled=false;return}
-    essay='';essayFile=null;runs[j.run_id]=j;select(j.run_id);
-    requestAnimationFrame(()=>document.querySelector('.officeband')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}))};
+    $('#send').disabled=true;let r,j;try{r=await fetch('/api/submit',{method:'POST',body:fd});j=await r.json()}catch(_){$('#err').textContent=_t('common.offline');$('#send').disabled=false;return}
+    if(!r.ok){$('#err').textContent=I18N.server(j.detail);$('#send').disabled=false;return}
+    essay='';essayFile=null;runs[j.run_id]=j;if(autoFold){autoFold=false;showBand(true)}reveal(forExam);select(j.run_id);
+    requestAnimationFrame(()=>(bandOpen()?$('.officeband'):$('#main')).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'}))};
 }
-async function extract(f){if(!f.name.toLowerCase().endsWith('.docx'))throw new Error(`${f.name} is not a Word file. Save it as .docx and upload it again.`);
+
+// ---------- one exam: the grade list ----------
+function showExam(id){
+  const e=exams[id],L=runsOf(id),done=L.filter(r=>r.status==='done');
+  const last={};for(const r of done){const o=last[r.student_id];if(!o||(r.decision?.at||'')>=(o.decision?.at||''))last[r.student_id]=r} // approved last counts
+  const G=Object.values(last).map(r=>+r.decision.final_grade),avg=G.length?G.reduce((a,b)=>a+b,0)/G.length:null;
+  $('#main').innerHTML=`<div class="crumb">${esc(e?e.class_name:_t('exam.classes'))}</div><h1 class="ptitle">${esc(e?e.title:_t('exam.earlier'))}</h1>
+  ${e?`<dl class="props"><div><dt>${esc(_t('exam.date'))}</dt><dd>${esc(day(e.date))}</dd></div>
+   <div><dt>${esc(_t('desk.propTopic'))}</dt><dd><details class="topic"><summary title="${esc(_t('desk.showTopic'))}">${esc(e.topic)}</summary></details></dd></div>
+   <div><dt>${esc(_t('common.navKey'))}</dt><dd>${esc(e.key_name)}</dd></div></dl>`:`<p class="lede">${esc(_t('exam.earlierText'))}</p>`}
+  <div class="bar2">${e?`<button class="act" id="addEssay">${esc(_t('exam.addEssay'))}</button><button class="out" id="editExam">${esc(_t('exam.edit'))}</button>`:''}${done.length?`<a class="out" style="text-decoration:none" href="/files/progress.xlsx">${esc(_t('exam.excel'))}</a>`:''}${e&&!L.length?`<button class="txt" id="delExam">${esc(_t('exam.deleteExam'))}</button>`:''}</div><div class="err" id="err" role="alert"></div>
+  ${L.length?`<table class="list"><thead><tr><th scope="col">${esc(_t('desk.studentId'))}</th><th scope="col">${esc(_t('desk.propStatus'))}</th><th scope="col" class="r w">${esc(_t('desk.propWords'))}</th><th scope="col" class="r">${esc(_t('exam.grade'))}</th></tr></thead>
+   <tbody>${L.map(r=>{const k=kindOf(r),g=gradeOf(r),old=r.status==='done'&&last[r.student_id]!==r;return `<tr><td><button class="txt" data-go="${esc(r.run_id)}">${esc(r.student_id)}</button></td><td><span class="chip ${k}"><span class="dot ${k}" aria-hidden="true"></span>${esc(statusOf(r))}</span>${old?`<small>${esc(_t('exam.laterCounts'))}</small>`:''}</td><td class="r w">${esc(r.words)}</td><td class="r gr ${old||r.status!=='done'?'old':''}">${g==null?'–':g1(g)}${r.status==='waiting'?`<small>${esc(_t('exam.proposed'))}</small>`:''}</td></tr>`}).join('')}</tbody>
+   ${e?`<tfoot><tr><td colspan="2">${esc(_t('exam.average'))}<small style="font-weight:400">${esc(_t('exam.averageOf',{n:G.length}))}</small></td><td class="w"></td><td class="r gr">${avg==null?'–':avg.toFixed(2)}</td></tr></tfoot>`:''}</table>`:`<p class="lede" style="margin-top:22px">${esc(_t('exam.noEssaysHelp'))}</p>`}`;
+  const name=e?e.title:_t('exam.earlier');document.title=`${name} – ${_t('common.product')}`;$('#mTitle').textContent=name;
+  $('#addEssay')?.addEventListener('click',()=>{forExam=id;select(null)});
+  $('#editExam')?.addEventListener('click',()=>go('edit',id));
+  $('#delExam')?.addEventListener('click',async()=>{if(!await ask(_t('exam.deleteExamTitle',{exam:examName(e)}),_t('exam.deleteExamText'),_t('exam.deleteExam')))return;
+    const x=await call('DELETE',`/api/exams/${id}`);if(x.err){$('#err').textContent=x.err;return}await loadExams();select(null)});
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>select(b.dataset.go));
+}
+
+// ---------- create or change an exam ----------
+function showEdit(id){
+  const e=exams[id],n=e?runsOf(id).length:0,now=new Date(),today=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+  const latest=Object.values(exams).sort((a,b)=>b.created.localeCompare(a.created))[0];
+  const opt=(v,t,s)=>`<option value="${esc(v)}" ${s?'selected':''}>${esc(t)}</option>`,part=k=>keys.filter(x=>x.kind===k);
+  // a new exam starts with the key used last; an exam that exists keeps its own
+  const pre=!e&&latest&&keys.find(x=>x.kind==='exam');
+  $('#main').innerHTML=`<div class="crumb">${esc(_t('common.navDesk'))}</div><h1 class="ptitle">${esc(_t(e?'exam.edit':'exam.new'))}</h1><p class="lede">${esc(_t(e?(n?'exam.editLede':'exam.editLedeEmpty'):'exam.newLede'))}</p>
+  <form class="form" id="exForm" novalidate>
+   <div class="field"><label for="xClass">${esc(_t('exam.class'))}</label><input id="xClass" maxlength="60" list="classes" autocomplete="off" placeholder="3b" value="${esc(e?.class_name||'')}" style="max-width:260px"><datalist id="classes">${byClass().map(([c])=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div class="two"><div class="field"><label for="xTitle">${esc(_t('exam.title'))}</label><input id="xTitle" maxlength="120" autocomplete="off" placeholder="${esc(_t('exam.titleExample'))}" value="${esc(e?.title||'')}"></div>
+   <div class="field"><label for="xDate">${esc(_t('exam.date'))}</label><input id="xDate" type="date" value="${esc(e?.date||today)}"></div></div>
+   <div class="field"><label for="xTopic">${esc(_t('desk.stepTopic'))}</label><p class="meta">${esc(_t('exam.topicHelp'))}</p>
+    <div class="file"><label class="out" for="xFile">${esc(_t('desk.uploadTopic'))}</label><input id="xFile" type="file" accept=".docx"><span class="name" id="xName">${esc(e?.topic_file||_t('desk.wordFile'))}</span></div>
+    <textarea id="xTopic" maxlength="8000" rows="6">${esc(e?.topic||'')}</textarea><p class="meta" id="xRange" aria-live="polite"></p></div>
+   <div class="field"><label for="xKey">${esc(_t('common.navKey'))}</label><select class="sel" id="xKey">${e?opt('',_t('exam.keepKey',{key:e.key_name}),true):''}
+    ${opt('active',_t('exam.activeKey',{key:part('active')[0]?.name||''}),!e&&!pre)}
+    <optgroup label="${esc(_t('exam.readyKeys'))}">${part('ready').map(k=>opt(k.id,k.name)).join('')}</optgroup>
+    ${part('exam').length?`<optgroup label="${esc(_t('exam.otherKeys'))}">${part('exam').map(k=>opt(k.id,`${k.name} (${k.exam})`,k===pre)).join('')}</optgroup>`:''}</select>
+    <p class="meta">${_t('exam.keyHelp')}</p></div>
+   <div class="send"><button class="act" id="xSave">${esc(_t(e?'exam.saveChanges':'exam.create'))}</button><button class="txt" type="button" id="xCancel" ${Object.keys(exams).length||Object.keys(runs).length?'':'hidden'}>${esc(_t('common.cancel'))}</button></div>
+   <div class="err" id="err" role="alert"></div></form>`;
+  document.title=`${_t(e?'exam.edit':'exam.new')} – ${_t('common.product')}`;$('#mTitle').textContent=_t(e?'exam.edit':'exam.new');
+  let file=e?.topic_file||'';
+  const len=()=>{const t=$('#xTopic').value,r=range(t);$('#xRange').textContent=!t.trim()?'':r?_t('exam.length',{min:r[0],max:r[1]}):_t('exam.noLength')};
+  $('#xTopic').oninput=len;len();
+  $('#xFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;$('#err').textContent='';try{const t=await extract(f);if(!t)throw new Error(_t('desk.topicEmpty'));$('#xTopic').value=t;file=f.name;$('#xName').textContent=f.name;len()}catch(x){$('#err').textContent=x.message}};
+  $('#xCancel').onclick=()=>e?go('exam',id):home();
+  $('#exForm').onsubmit=async ev=>{ev.preventDefault();
+    for(const [f,k] of [['#xClass','exam.class'],['#xTitle','exam.title'],['#xDate','exam.date'],['#xTopic','desk.stepTopic']])if(!$(f).value.trim()){$('#err').textContent=_t('exam.fill',{field:_t(k)});$(f).focus();return}
+    $('#xSave').disabled=true;$('#err').textContent='';
+    const x=await call(e?'PUT':'POST',e?`/api/exams/${id}`:'/api/exams',{class_name:$('#xClass').value,title:$('#xTitle').value,date:$('#xDate').value,topic:$('#xTopic').value,topic_file:file,key:$('#xKey').value});
+    if(x.err){$('#err').textContent=x.err;$('#xSave').disabled=false;return}
+    await loadExams();forExam=x.ok.id;reveal(x.ok.id);go('exam',x.ok.id)};
+}
+async function extract(f){if(!f.name.toLowerCase().endsWith('.docx'))throw new Error(_t('desk.notWord',{file:f.name}));
   const fd=new FormData();fd.append('file',f);const r=await fetch('/api/extract',{method:'POST',body:fd});const j=await r.json();
-  if(!r.ok)throw new Error(j.detail||'The file could not be read.');return j.text.trim()}
+  if(!r.ok)throw new Error(I18N.server(j.detail)||_t('desk.unreadable'));return j.text.trim()}
 function askId(){$('#sid2').value='';$('#ask').showModal();return new Promise(res=>$('#ask').addEventListener('close',()=>res($('#ask').returnValue==='ok'?$('#sid2').value.trim():''),{once:true}))}
 
+// ---------- routing and live updates ----------
 let lastSig='';
-function select(id){mode=id?'run':'new';sel=id;history.replaceState(null,'',id?'#'+id:'#new');render(true)}
+const HASH={run:()=>sel,new:()=>'new',exam:()=>'exam-'+sel,edit:()=>sel?'edit-'+sel:'new-exam'};
+function go(m,id){mode=m;sel=id;if(m==='exam')reveal(id);history.replaceState(null,'','#'+HASH[m]());drawer(false);render(true)}
+const select=id=>go(id?'run':'new',id||null);
+// the first thing to look at: an essay that needs a decision, else the newest exam, else a new exam
+function home(){const L=Object.values(runs).sort((a,b)=>b.created.localeCompare(a.created)),w=L.find(r=>r.status==='waiting'),e=Object.values(exams).sort((a,b)=>b.created.localeCompare(a.created))[0];
+  if(w){reveal(exOf(w));select(w.run_id)}else if(e)go('exam',e.id);else if(L.length)go('exam',EARLIER);else go('edit',null)}
+function route(h){
+  if(h==='new')select(null);else if(h==='new-exam')go('edit',null);
+  else if(h.startsWith('exam-')&&(exams[h.slice(5)]||h==='exam-'+EARLIER))go('exam',h.slice(5));
+  else if(h.startsWith('edit-')&&exams[h.slice(5)])go('edit',h.slice(5));
+  else if(runs[h]){reveal(exOf(runs[h]));select(h)}else return false;return true}
 function render(force){list();
-  if(mode==='new'){if(force)showNew();return}
-  const r=runs[sel];if(!r){mode='new';showNew();return}
-  const sig=JSON.stringify([r.status,r.round,r.pending&&r.pending.proposal,r.decision,r.error]);
+  if(mode==='new'){if(force)showNew();list();return}
+  if(mode==='edit'){if(force)showEdit(sel);return}
+  if(mode==='exam'){if(sel!==EARLIER&&!exams[sel]){home();return}const sig=JSON.stringify([exams[sel],runsOf(sel)]);if(force||sig!==lastSig){lastSig=sig;showExam(sel)}return}
+  const r=runs[sel];if(!r){home();return}
+  const sig=JSON.stringify([r.status,r.round,r.pending&&r.pending.proposal,r.decision,r.error,exams[r.exam_id]]);
   if(force||sig!==lastSig){lastSig=sig;showRun(r)}}
-$('#runs').addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b)select(b.dataset.run)});
-$('#newBtn').onclick=()=>select(null);
-async function load(){for(const r of await (await fetch('/api/runs')).json())runs[r.run_id]=r;
-  const h=location.hash.slice(1),first=Object.values(runs).find(r=>r.status==='waiting');
-  if(h&&runs[h])select(h);else if(h==='new'||!Object.keys(runs).length)select(null);else select((first||Object.values(runs)[0]).run_id)}
+$('#runs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.run)select(d.run);
+  else if(d.cls!=null){unfold('c:'+d.cls,unfolded['c:'+d.cls]===false);list()}
+  else if(d.exam){if(mode==='exam'&&sel===d.exam){unfold('e:'+d.exam,!unfolded['e:'+d.exam]);list()}else go('exam',d.exam)}});
+$('#newBtn').onclick=()=>{if(mode==='exam'&&exams[sel])forExam=sel;else if(mode==='run'&&exams[runs[sel]?.exam_id])forExam=runs[sel].exam_id;select(null)};
+$('#newExamBtn').onclick=()=>go('edit',null);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==HASH[mode]())route(h)});
+async function loadExams(){const j=await (await fetch('/api/exams')).json();exams=Object.fromEntries(j.exams.map(e=>[e.id,e]));keys=j.keys}
+let chrome=()=>{};
+const INFO=fetch('/api/info').then(r=>r.json()).catch(()=>({}));
+async function load(){
+  const i=await INFO;
+  if(Array.isArray(i.dimensions)&&i.dimensions.length){DIMS=i.dimensions.filter(d=>d&&d.id).map(d=>[String(d.id),String(d.label||FALL[d.id]||d.id)]);MAXD=Object.fromEntries(i.dimensions.filter(d=>d&&d.id&&+d.max>0).map(d=>[String(d.id),+d.max]))}
+  await loadExams();
+  for(const r of await (await fetch('/api/runs')).json())runs[r.run_id]=r;
+  try{autoFold=!Object.keys(runs).length&&localStorage.getItem('officeOpen')==null}catch(_){}if(autoFold)showBand(false);
+  if(!route(location.hash.slice(1)))home()}
 function connect(){const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/office`);
-  ws.onmessage=m=>{const j=JSON.parse(m.data);if(j.type==='run'){runs[j.run.run_id]=j.run;render(false)}};ws.onclose=()=>setTimeout(connect,2000)}
-fetch('/api/info').then(r=>r.json()).then(i=>{try{LANG=localStorage.getItem('lang')||i.language||LANG}catch(_){LANG=i.language||LANG}if(mode==='new'&&$('#lang')&&!$('#lang').matches(':focus'))$('#lang').value=LANG;const b=$('#mode');b.textContent=i.demo?'Demo marking (no AI)':'Live marking with Claude';b.classList.toggle('live',!i.demo)});
+  ws.onmessage=async m=>{const j=JSON.parse(m.data);
+    if(j.type==='run'){runs[j.run.run_id]=j.run;render(false)}
+    else if(j.type==='deleted'){delete runs[j.run_id];render(false)}
+    else if(j.type==='exams'){await loadExams();render(false)}};ws.onclose=()=>setTimeout(connect,2000)}
+INFO.then(i=>{try{LANG=localStorage.getItem('lang')||i.language||LANG}catch(_){LANG=i.language||LANG}if(mode==='new'&&$('#lang')&&!$('#lang').matches(':focus'))$('#lang').value=LANG;
+  chrome=()=>{const b=$('#mode');$('#bannerSlot').textContent='';if(i.demo==null)return;
+    b.textContent=i.demo?_t('common.demoMode'):_t('common.liveMode',{provider:I18N.server(i.provider_label)||'AI'});b.classList.toggle('live',!i.demo);
+    if(i.demo){const d=document.createElement('p');d.className='demo';d.setAttribute('role','status');d.innerHTML=_t(i.needs_setup===false&&/ESSAY_DEMO/.test(i.demo_reason||'')?'desk.demoBannerForced':'common.demoBanner');$('#bannerSlot').append(d)}};
+  chrome()});
+// another language chosen in the sidebar: draw the page again and keep what was typed
+I18N.onchange(()=>{const typed=[...$('#main').querySelectorAll('input:not([type=file]),textarea,select')].map(x=>[x.id,x.value]);
+  chrome();render(true);
+  for(const [id,v] of typed){const x=document.getElementById(id);if(x){x.value=v;x.dispatchEvent(new Event('input'))}}
+  $('#officeFrame').contentWindow.location.reload()});
 load();connect();
-fetch('/api/info').then(r=>r.json()).then(i=>{if(!i.demo)return;const d=document.createElement('p');d.className='demo';d.setAttribute('role','status');
-  d.innerHTML='<b>Demo marking.</b> Scores come from simple rules, not AI. For real grading, put your Anthropic API key in the <code>.env</code> file and restart (see the README).';
-  document.querySelector('header').after(d)}).catch(()=>{});
 }
 </script>
 </body>

@@ -1,0 +1,66 @@
+{
+  "name": "Aufsatz Sekundarstufe II (Deutsch)",
+  "language": "Deutsch",
+  "credit": "Für diese App verfasst, angelehnt an verbreitete Kriterien für Deutschaufsätze an Schweizer Schulen der Sekundarstufe II. Kein offizielles Raster eines Kantons oder einer Schule: Passen Sie es an Ihre eigenen Kriterien an.",
+  "about": "Ausgangspunkt zum Anpassen: vier Kriterien, je 0-5 Punkte. Passen Sie Beschreibungen, Gewichtung und den Satz über die Schreibenden an Ihre Klasse und Ihre Schule an.",
+  "learner": "Die Verfasserin oder der Verfasser ist eine Schülerin oder ein Schüler an einem Schweizer Gymnasium (Sekundarstufe II) und schreibt einen argumentativen Aufsatz in der Erstsprache Deutsch.",
+  "rounding": "half",
+  "dimensions": [
+    {
+      "id": "content",
+      "label": "Inhalt",
+      "description": "Bezug zur Aufgabenstellung, Tiefe und Differenziertheit der Gedanken, Qualität der Argumente und Beispiele.",
+      "weight": 25,
+      "bands": {
+        "5": "Die Aufgabenstellung wird vollständig und eigenständig erfasst. Die Gedanken sind differenziert und gehen in die Tiefe; Argumente werden überzeugend begründet und mit treffenden Beispielen belegt. Der Text zeigt eine klare eigene Position.",
+        "4": "Die Aufgabenstellung wird vollständig erfasst. Die Argumente sind gut begründet und meist mit passenden Beispielen belegt; einzelne Gedanken könnten weiter vertieft werden.",
+        "3": "Die Aufgabenstellung wird im Wesentlichen erfasst. Die Argumente sind nachvollziehbar, aber teilweise oberflächlich oder wenig belegt; ein Teilaspekt der Aufgabe kommt zu kurz.",
+        "2": "Die Aufgabenstellung wird nur teilweise erfasst. Die Gedanken bleiben allgemein, Begründungen und Beispiele fehlen oft; wichtige Teilaspekte werden ausgelassen.",
+        "1": "Die Aufgabenstellung wird kaum erfasst. Der Text enthält viel Unwesentliches oder Wiederholungen; Argumente sind kaum erkennbar.",
+        "0": "Thema verfehlt, kein erkennbarer Bezug zur Aufgabe, oder der Text ist zu kurz bzw. unvollständig für eine Beurteilung."
+      }
+    },
+    {
+      "id": "communicative",
+      "label": "Textsorte und Wirkung",
+      "description": "Einhaltung der Textsorte, Adressaten- und Situationsbezug, angemessener Stil und Ton, Wirkung auf die Lesenden.",
+      "weight": 25,
+      "bands": {
+        "5": "Die Merkmale der Textsorte werden souverän umgesetzt. Stil und Ton sind durchgehend adressatengerecht; der Text fesselt die Lesenden und vermittelt auch komplexe Gedanken wirkungsvoll.",
+        "4": "Die Textsorte wird sicher umgesetzt. Stil und Ton sind meist angemessen; der Text hält die Aufmerksamkeit der Lesenden und vermittelt die Gedanken klar.",
+        "3": "Die Textsorte ist erkennbar, wird aber nicht durchgehend eingehalten. Stil und Ton schwanken; die Wirkung auf die Lesenden ist stellenweise schwach.",
+        "2": "Die Textsorte wird nur ansatzweise umgesetzt. Der Stil ist häufig unangemessen (z. B. zu umgangssprachlich); die Lesenden werden selten gezielt angesprochen.",
+        "1": "Die Merkmale der Textsorte fehlen weitgehend. Stil und Ton passen kaum zur Situation; die Absicht des Textes bleibt unklar.",
+        "0": "Keine erkennbare kommunikative Absicht; der Text erfüllt die geforderte Textsorte nicht."
+      }
+    },
+    {
+      "id": "organisation",
+      "label": "Aufbau und Kohärenz",
+      "description": "Gliederung in Einleitung, Hauptteil und Schluss, sinnvolle Abschnitte, roter Faden, Verknüpfung von Sätzen und Gedanken.",
+      "weight": 25,
+      "bands": {
+        "5": "Klarer, schlüssiger Aufbau mit Einleitung, Hauptteil und Schluss. Die Abschnitte sind sinnvoll gegliedert; ein durchgehender roter Faden und vielfältige Verknüpfungsmittel verbinden die Gedanken.",
+        "4": "Gut nachvollziehbarer Aufbau mit sinnvollen Abschnitten. Die Gedanken sind meist logisch verknüpft; die Verknüpfungsmittel sind passend, aber wenig variiert.",
+        "3": "Der Aufbau ist im Grossen und Ganzen erkennbar. Übergänge zwischen Abschnitten und Gedanken fehlen stellenweise; der rote Faden geht gelegentlich verloren.",
+        "2": "Der Aufbau ist nur ansatzweise erkennbar. Abschnitte sind unklar gesetzt; Gedanken stehen oft unverbunden nebeneinander, Verknüpfungen sind einfach und repetitiv.",
+        "1": "Kaum Gliederung, keine sinnvollen Abschnitte. Der Text springt zwischen Gedanken; Zusammenhänge sind schwer erkennbar.",
+        "0": "Keine erkennbare Ordnung; der Text ist nicht zusammenhängend."
+      }
+    },
+    {
+      "id": "language",
+      "label": "Sprache",
+      "description": "Wortschatz und Ausdruck, Satzbau, Grammatik, Rechtschreibung und Zeichensetzung.",
+      "weight": 25,
+      "bands": {
+        "5": "Treffender, differenzierter Wortschatz und abwechslungsreicher Satzbau. Grammatik, Rechtschreibung und Zeichensetzung sind weitgehend fehlerfrei; einzelne Fehler stören das Verständnis nicht.",
+        "4": "Angemessener, meist präziser Ausdruck und sicherer Satzbau. Einige Fehler in Grammatik, Rechtschreibung oder Zeichensetzung, die das Verständnis nicht beeinträchtigen.",
+        "3": "Verständlicher, aber eher einfacher oder stellenweise ungenauer Ausdruck. Mehrere Fehler in Grammatik, Rechtschreibung oder Zeichensetzung; das Verständnis bleibt gesichert.",
+        "2": "Eingeschränkter, oft unpräziser oder umgangssprachlicher Wortschatz. Häufige Fehler, die das Lesen stellenweise erschweren.",
+        "1": "Sehr einfacher, unsicherer Ausdruck und fehlerhafter Satzbau. Zahlreiche Fehler beeinträchtigen das Verständnis deutlich.",
+        "0": "Der Text ist wegen der sprachlichen Mängel weitgehend unverständlich."
+      }
+    }
+  ]
+}

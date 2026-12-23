@@ -1,0 +1,110 @@
+# Builds the double-click apps for teachers and attaches them to a GitHub Release.
+# Runs only when a version tag is pushed (git tag v1.1.0 && git push origin v1.1.0),
+# or by hand from the Actions tab (then it uploads the zips as build artifacts, no release).
+# The apps are not signed (no paid certificate): docs/install-mac.md and docs/install-windows.md
+# explain how teachers open them the first time.
+name: Build apps
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            label: macOS
+            zip: Agent-Essay-Grader-macOS.zip
+          - os: windows-latest
+            label: Windows
+            zip: Agent-Essay-Grader-Windows.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      ESSAY_DEMO: "1"            # never call a paid AI during the build or the smoke test
+      APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Python and the app's packages
+        run: |
+          uv python install 3.12
+          uv sync --frozen --python 3.12
+
+      - name: Build the app with PyInstaller
+        run: uv run --with "pyinstaller>=6.10" pyinstaller --noconfirm --clean packaging/essay-grader.spec
+
+      - name: Smoke test (demo mode, no AI)
+        shell: bash
+        run: uv run python packaging/smoke_test.py "${{ runner.os }}"
+
+      - name: Zip (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          # Only the app in the zip, so that unzipping gives the app itself. ditto keeps the .app bundle structure, permissions and symlinks intact
+          ditto -c -k --sequesterRsrc --keepParent "Agent Essay Grader.app" "../${{ matrix.zip }}"
+
+      - name: Zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item "docs/install-windows.md" "dist/Agent Essay Grader/How to open on Windows.txt"
+          Compress-Archive -Path "dist/Agent Essay Grader" -DestinationPath "${{ matrix.zip }}"
+
+      - name: Keep the zip as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.zip }}
+          path: ${{ matrix.zip }}
+          retention-days: 14
+
+  release:
+    name: Attach to the GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the zips
+        uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          ls -l zips
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --title "Agent Essay Grader $TAG" --notes \
+          "Download the zip for your computer, unzip it and double-click the app.
+          The apps are not signed, so the first time you open them your computer asks you to confirm:
+          - Mac: https://github.com/$REPO/blob/$TAG/docs/install-mac.md
+          - Windows: https://github.com/$REPO/blob/$TAG/docs/install-windows.md
+          You pay only for your own AI provider. Without a key the app runs in demo mode (made-up scores, no AI)."
+          fi
+          gh release upload "$TAG" zips/*.zip --repo "$REPO" --clobber
