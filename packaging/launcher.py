@@ -1,9 +1,7 @@
-"""Double-click launcher for Agent Essay Grader.
+"""Launcher for Agent Essay Grader.
 
-Used by both install routes:
-  * the downloadable app (PyInstaller build, see packaging/essay-grader.spec), and
-  * the start files in the source folder ("Start Essay Grader.command" / ".bat"),
-    which run:  uv run python packaging/launcher.py
+Started by the install text in the README:  uv run --no-dev python packaging/launcher.py
+Also the entry point of the double-click app (packaging/essay-grader.spec), which is not offered for download.
 
 What it does, in order:
   1. Picks a stable folder for the teacher's work (essays, reports, progress.xlsx):

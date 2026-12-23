@@ -16,6 +16,7 @@ Tell them it takes about an hour, that you are testing the app and not them, and
 ## What to prepare
 
 - A laptop the teacher would normally use (their own, or a clean one with the same system). The app must not be installed yet.
+- An AI agent on that laptop, such as Claude Code, installed and signed in. The app is installed with it.
 - A fresh AI key with a small credit limit (for example 5 francs) and a spending cap set in the provider's account. Delete the key after the session.
 - A made-up essay and topic. Use `samples/sample_essay.docx` and `samples/topic.docx`, or write a new one. Never use real student work.
 - A short marking key change for task 3, printed on paper (for example: "Change the Content band 5 description to: All parts of the task are fully covered.").
@@ -32,13 +33,13 @@ Read this word for word so every teacher hears the same thing:
 >
 > Please think aloud while you work: say what you are looking for, what you expect to happen, and what surprises you. Everything you say helps.
 >
-> There is a guide at github.com/stefanogabsi-wq/agent-essay-grader. You can use it, and you can use any AI chat you normally use. Do you have any questions before we start?
+> There is a guide at github.com/stefanogabsi-wq/agent-essay-grader. You can use it, and you can use the AI agent on this laptop. Do you have any questions before we start?
 
 ## The tasks
 
 Hand these over on paper, one at a time. Do not explain them further.
 
-1. **Install and start the app.** Using the guide, install the app on this laptop and open it in your browser.
+1. **Install and start the app.** Using the guide and the AI agent on this laptop, install the app and open it in your browser.
 2. **Add your AI key.** Here is an AI key. Add it to the app so it can mark essays with AI. Make sure it works.
 3. **Set your marking key.** Change one description in the marking key as written on this card, and check that the app uses the new text.
 4. **Mark one essay.** Class 3b wrote an exam with this topic today. Create the exam, then mark this essay for student ID `TEST-01`.
@@ -114,5 +115,5 @@ The app is ready to share when at least three quarters of the teachers pass, and
 ## After the session
 
 - Delete the test AI key in the provider's account and check what it cost.
-- In the app, open **Settings** and click **Remove the saved key**. Then delete **Documents > Agent Essay Grader** and the app itself if the laptop is not yours.
+- In the app, open **Settings** and click **Remove the saved key**. Then delete **Documents > Agent Essay Grader** and the folder the app was installed in, if the laptop is not yours.
 - Within a day, write each problem down as an issue, with the teacher's exact words and the task number.
