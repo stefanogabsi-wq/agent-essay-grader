@@ -73,7 +73,10 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tree .g{font:500 16px/1 var(--read);font-variant-numeric:tabular-nums}
 .tree .n{font-size:12px;font-weight:600;color:var(--red);background:var(--redsoft);border-radius:999px;padding:1px 7px}
 .tree .none{color:var(--muted);font-size:12.5px;padding:4px 8px}
-@media(pointer:coarse){.tree button{min-height:44px}}
+.tree .essay{display:flex;border-radius:var(--r)}.tree .essay:hover{background:var(--hover)}
+.tree .essay button:first-child{flex:1;min-width:0;width:auto}
+.tree .essay .rm{flex:none;width:30px;padding:0;justify-content:center}.tree .rm:hover svg.i,.tree .rm:focus-visible svg.i{color:var(--red)}
+@media(pointer:coarse){.tree button{min-height:44px}.tree .essay .rm{width:44px}}
 .empty-list{margin:2px 10px;color:var(--muted);font-size:13px}
 .sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:1px}
 .langrow{display:flex;align-items:center;gap:10px;padding:0 0 0 10px;border-radius:var(--r);color:var(--ink2)}
@@ -241,11 +244,10 @@ dialog h3{margin:0 0 6px;font-size:17px;font-weight:600}
  <button class="sitem newb" id="newExamBtn" style="margin-top:-6px"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 2H14v6.5H2zM8 8v3.5M6.2 9.8h3.6"/></svg><span data-i18n="exam.new">New exam</span></button>
  <nav aria-label="Pages" data-i18n-attr="aria-label:common.pages" style="display:grid;gap:1px">
   <a class="sitem" href="/" aria-current="page"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h6l2.5 2.5v8.5h-8.5z"/><path d="M6 8h4.5M6 10.5h3"/></svg><span data-i18n="common.navDesk">Marking desk</span></a>
-  <a class="sitem" href="/office"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="9" rx="5.5" ry="3"/><path d="M8 2.5v2.2M3.2 4.5l1.3 1.6M12.8 4.5l-1.3 1.6"/></svg><span data-i18n="common.navOffice">Agent office</span></a>
-  <a class="sitem" href="/view/all"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4 11l3-3.5 2.5 2 3.5-5"/></svg><span data-i18n="common.navProgress">Progress</span></a>
  </nav>
  <h2 class="sh"><span data-i18n="exam.classes">Your classes</span></h2>
  <ul class="tree" id="runs"></ul>
+ <div class="err" id="runsErr" role="alert" hidden style="margin:8px 10px;font-size:13px"></div>
  <p class="empty-list" id="noRuns" data-i18n="exam.noClasses">No exams yet. Create one to start.</p>
  <div class="sfoot">
   <a class="sitem" href="/settings"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3"/></svg><span data-i18n="common.navSettings">Settings</span></a>
@@ -318,17 +320,18 @@ const examName=e=>`${e.class_name}, ${e.title}, ${day(e.date)}`;
 let unfolded={};try{unfolded=JSON.parse(localStorage.getItem('unfolded')||'{}')}catch(_){}
 const unfold=(k,o)=>{unfolded[k]=o;try{localStorage.setItem('unfolded',JSON.stringify(unfolded))}catch(_){}};
 const reveal=id=>{unfold('e:'+id,true);if(exams[id])unfold('c:'+exams[id].class_name,true)};
+const BIN='<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.5 9h6l.5-9M6.8 7v4M9.2 7v4"/></svg>';
 const ARROW='<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
 function list(){
   const L=Object.values(runs);
   const waits=l=>{const n=l.filter(r=>r.status==='waiting').length;return n?`<span class="n" title="${esc(_t('desk.waiting',{n}))}">${n}<span class="vh"> ${esc(_t('desk.status.waiting'))}</span></span>`:''};
-  const student=r=>{const g=gradeOf(r),k=kindOf(r);return `<li><button data-run="${esc(r.run_id)}" aria-current="${mode==='run'&&sel===r.run_id}" title="${esc(statusOf(r))}"><span class="dot ${k}" aria-hidden="true"></span><span class="nm">${esc(r.student_id)}<span class="vh">, ${esc(statusOf(r))}</span></span><span class="g">${g==null?'':g1(g)}</span></button></li>`};
+  const student=r=>{const g=gradeOf(r),k=kindOf(r),del=_t(k==='run'?'exam.stopEssay':'exam.deleteEssay');return `<li class="essay"><button data-run="${esc(r.run_id)}" aria-current="${mode==='run'&&sel===r.run_id}" title="${esc(statusOf(r))}"><span class="dot ${k}" aria-hidden="true"></span><span class="nm">${esc(r.student_id)}<span class="vh">, ${esc(statusOf(r))}</span></span><span class="g">${g==null?'':g1(g)}</span></button><button class="rm" data-rm="${esc(r.run_id)}" title="${esc(del)}" aria-label="${esc(`${del}: ${r.student_id}`)}">${BIN}</button></li>`};
   const exam=(id,title,sub)=>{const l=runsOf(id),o=!!unfolded['e:'+id];return `<li><button data-exam="${esc(id)}" aria-expanded="${o}" aria-current="${mode==='exam'&&sel===id}">${ARROW}<span class="nm">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</span>${waits(l)}</button>${o?`<ul>${l.map(student).join('')||`<li class="none">${esc(_t('exam.noEssays'))}</li>`}</ul>`:''}</li>`};
   const old=runsOf(EARLIER),C=byClass(),had=document.activeElement?.closest?.('#runs button');
   $('#noRuns').hidden=C.length>0||old.length>0;
   $('#runs').innerHTML=C.map(([n,l])=>{const o=unfolded['c:'+n]!==false;return `<li class="cls"><button data-cls="${esc(n)}" aria-expanded="${o}">${ARROW}<span class="nm">${esc(n)}</span>${o?'':waits(l.flatMap(e=>runsOf(e.id)))}</button>${o?`<ul>${l.map(e=>exam(e.id,e.title,day(e.date))).join('')}</ul>`:''}</li>`}).join('')
     +(old.length?`<li class="cls"><ul style="margin-left:0">${exam(EARLIER,_t('exam.earlier'),'')}</ul></li>`:'');
-  if(had){const k=['run','exam','cls'].find(k=>k in had.dataset);if(k)[...document.querySelectorAll(`#runs [data-${k}]`)].find(b=>b.dataset[k]===had.dataset[k])?.focus()}
+  if(had){const k=['run','rm','exam','cls'].find(k=>k in had.dataset);if(k)[...document.querySelectorAll(`#runs [data-${k}]`)].find(b=>b.dataset[k]===had.dataset[k])?.focus()}
   $('#newExamBtn').setAttribute('aria-current',mode==='edit'&&!sel);
   $('#newBtn').setAttribute('aria-current',mode==='new');
   const desk=document.querySelector('.side nav a[href="/"]');if(mode==='new'||(mode==='edit'&&!sel))desk.removeAttribute('aria-current');else desk.setAttribute('aria-current','page');
@@ -381,6 +384,10 @@ function ask(title,text,ok){$('#cTitle').textContent=title;$('#cText').textConte
 async function call(method,url,body){try{const r=await fetch(url,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const j=await r.json();
   return r.ok?{ok:j}:{err:I18N.server(typeof j.detail==='string'?j.detail:'')||_t('desk.unreadable')}}catch(_){return {err:_t('common.offline')}}}
 // move or delete, below every essay that is not being marked at the moment
+async function remove(r,err){
+  if(!await ask(_t('exam.deleteTitle',{student:r.student_id}),_t({done:'exam.deleteTextDone',run:'exam.stopText'}[kindOf(r)]||'exam.deleteText'),_t(kindOf(r)==='run'?'exam.stopEssay':'exam.deleteEssay')))return;
+  const open=mode==='run'&&sel===r.run_id,x=await call('DELETE',`/api/runs/${r.run_id}`);err.textContent=x.err||'';err.hidden=!x.err;if(x.err)return;
+  const id=exOf(r);delete runs[r.run_id];if(open)go('exam',id);else render(false)}
 function filed(r){if(kindOf(r)==='run')return '';const to=byClass().flatMap(([,l])=>l).filter(e=>e.id!==exOf(r));
   return `<div class="filed">${to.length?`<div><label for="moveTo">${esc(_t('exam.moveTo'))}</label><select class="sel" id="moveTo"><option value="">${esc(_t('exam.choose'))}</option>${to.map(e=>`<option value="${esc(e.id)}">${esc(examName(e))}</option>`).join('')}</select></div><button class="out" id="move">${esc(_t('exam.move'))}</button>`:''}<button class="txt del" id="del">${esc(_t('exam.deleteEssay'))}</button></div><div class="err" id="err2" role="alert"></div>`}
 function showRun(r){
@@ -448,10 +455,7 @@ function wire(r){
     if(!await ask(_t('exam.moveTitle',{student:r.student_id,exam:examName(e)}),_t(same?'exam.moveTextSame':'exam.moveText',{student:r.student_id}),_t('exam.move')))return;
     const x=await call('POST',`/api/runs/${r.run_id}/move`,{exam_id:to});if(x.err){$('#err2').textContent=x.err;return}
     runs[r.run_id]=x.ok;reveal(to);render(true)});
-  $('#del')?.addEventListener('click',async()=>{
-    if(!await ask(_t('exam.deleteTitle',{student:r.student_id}),_t(r.status==='done'?'exam.deleteTextDone':'exam.deleteText'),_t('exam.deleteEssay')))return;
-    const x=await call('DELETE',`/api/runs/${r.run_id}`);if(x.err){$('#err2').textContent=x.err;return}
-    const id=exOf(r);delete runs[r.run_id];go('exam',id)});
+  $('#del')?.addEventListener('click',()=>remove(r,$('#err2')));
   $('#retry')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('#err').textContent='';
     try{const res=await fetch(`/api/runs/${r.run_id}/retry`,{method:'POST'});if(!res.ok){$('#err').textContent=I18N.server((await res.json()).detail);b.disabled=false}}
     catch(_){$('#err').textContent=_t('common.offline');b.disabled=false}});
@@ -582,7 +586,8 @@ function render(force){list();
   const sig=JSON.stringify([r.status,r.round,r.pending&&r.pending.proposal,r.decision,r.error,exams[r.exam_id]]);
   if(force||sig!==lastSig){lastSig=sig;showRun(r)}}
 $('#runs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.run)select(d.run);
+  if(d.rm)remove(runs[d.rm],$('#runsErr'));
+  else if(d.run)select(d.run);
   else if(d.cls!=null){unfold('c:'+d.cls,unfolded['c:'+d.cls]===false);list()}
   else if(d.exam){if(mode==='exam'&&sel===d.exam){unfold('e:'+d.exam,!unfolded['e:'+d.exam]);list()}else go('exam',d.exam)}});
 $('#newBtn').onclick=()=>{if(mode==='exam'&&exams[sel])forExam=sel;else if(mode==='run'&&exams[runs[sel]?.exam_id])forExam=runs[sel].exam_id;select(null)};

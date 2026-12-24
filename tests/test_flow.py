@@ -2,6 +2,7 @@
 
     uv run python -m unittest tests.test_flow -v
 """
+import asyncio
 import json
 import os
 import sys
@@ -110,6 +111,62 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(srv.runs[b]["round"], 2)
         self.assertEqual(h["state"], "waiting")
         self.assertIn(h["run_id"], (b, c))
+
+    def test_office_gets_the_bands_and_the_changes(self):
+        sent = []
+
+        async def record(msg):
+            sent.append(msg)
+
+        with mock.patch.object(srv, "broadcast", record):
+            rid = self.submit()
+            said = {m["agent"]: m["score"] for m in sent if m["type"] == "say" and m["score"] is not None}
+            self.assertEqual(set(said), set(rubric.DIMENSIONS))
+            self.assertEqual(srv.tables[rid], said)
+            found = [m["payload"]["found"] for m in sent if m["type"] == "agent" and "found" in (m["payload"] or {})]
+            self.assertEqual(len(found), 4)
+            with self.c.websocket_connect("ws://localhost/ws/office", headers={"origin": "http://localhost"}) as ws:
+                self.assertEqual(ws.receive_json()["tables"][rid], said)
+            self.decide(rid, action="override", scores=BANDS)
+            r = self.wait(rid, "done")
+        self.assertEqual(set(r["proposed"]), set(rubric.DIMENSIONS))
+        self.assertEqual(r["decision"]["final"], BANDS)
+        self.assertEqual(self.c.delete(f"/api/runs/{rid}").status_code, 200)
+        self.assertNotIn(rid, srv.tables)
+
+    def test_a_running_marking_can_be_stopped_and_deleted(self):
+        started, real = [], llm.ask
+
+        async def ask(agent, task, *a, **k):
+            if task.startswith("debate"):
+                started.append(agent)
+                await asyncio.Event().wait()  # an answer that never comes
+            return await real(agent, task, *a, **k)
+
+        def send(sid):
+            started.clear()
+            rid = self.c.post("/api/submit", data={"topic": "Pets?", "student_id": sid, "essay": ESSAY}).json()["run_id"]
+            for _ in range(200):
+                if started:
+                    break
+                time.sleep(0.05)
+            self.assertTrue(started)
+            return rid
+
+        with mock.patch.object(graph.llm, "ask", ask):
+            rid = send("S-1")
+            self.assertEqual(self.c.delete(f"/api/runs/{rid}").status_code, 200)
+            self.assertNotIn(rid, srv.runs)
+            self.assertFalse((self.data / "runs" / rid).exists())
+            for d in (srv.tasks, srv.tables, srv.open_nodes, srv.borrowed, srv.last_done):
+                self.assertNotIn(rid, d)
+            self.assertNotIn(rid, [a["run_id"] for a in srv.agents.values()])
+            rid = send("S-2")  # Excel is open: the essay stays, stopped, and can be continued
+            with mock.patch.object(srv.docs, "change_progress_rows", side_effect=documents.ProgressFileLocked("Close it in Excel")):
+                self.assertEqual(self.c.delete(f"/api/runs/{rid}").status_code, 409)
+            self.assertEqual(srv.runs[rid]["status"], "error")
+        self.assertEqual(self.c.post(f"/api/runs/{rid}/retry").status_code, 200)
+        self.wait(rid, "waiting")
 
     def test_locked_workbook_can_be_tried_again(self):
         rid = self.submit()

@@ -53,7 +53,7 @@ h3{font-size:15px;font-weight:600}
 iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:8px;background:#fff}
 iframe.rep{display:block;height:600px;margin-top:22px}
 .embed iframe.rep{border:0;border-radius:0;margin-top:0}
-.notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.notes{display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);gap:24px}.notes>div:last-child{display:flex;flex-direction:column}.notes .cm{margin:0 0 8px;border-left:3px solid var(--c)}
 .essay{font-family:var(--read);font-size:18px}.essay p{line-height:1.85;margin:0 0 14px}.essay mark{color:inherit;border-radius:3px;padding:1px 2px}
 .essay sup{font-size:11px;font-weight:700;margin-left:1px;font-family:var(--ui)}
 .cm{padding:8px 12px;margin-bottom:8px;background:var(--side);border:1px solid var(--line);border-radius:var(--r);font-size:14px}.cm i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
@@ -97,7 +97,9 @@ details summary{cursor:pointer;color:var(--ink2);font-weight:500}pre{background:
 
 .embed header,.embed .phead,.embed #tabs{display:none}.embed body{background:var(--sheet,#fff)}.embed main{padding:14px 16px;max-width:none}.embed .card{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.embed .card:last-child{border-bottom:0;margin-bottom:0}
 @media(max-width:600px){.stage{height:560px}.tbl{left:12%;width:76%;top:30%;height:40%}.say{left:17%;width:66%;top:33%;height:34%}.say .txt{-webkit-line-clamp:6;font-size:13px}.seat{width:24%}.seat .nm{font-size:12px}h1{font-size:26px}.phead{padding-top:24px}.crumbs .brand,.crumbs .sep,#crumbCur{display:none}a.btn.primary{font-size:13px;padding:0 10px;max-width:62vw;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}}
-@media(max-width:760px){.notes{grid-template-columns:1fr}.turn{grid-template-columns:1fr;gap:2px}}
+@media(max-width:760px){.notes{gap:16px}.notes .essay{font-size:17px}.notes .cm{padding:6px 9px;font-size:13.5px}}
+@media(max-width:500px){.notes{grid-template-columns:1fr}.notes .cm{margin-top:0!important}}
+@media(max-width:760px){.turn{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -123,16 +125,15 @@ const $=s=>document.querySelector(s);
 const g1=x=>x==null||x===''?'':(Math.round(Number(x)*100)%10?Number(x).toFixed(2):Number(x).toFixed(1));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RUN=decodeURIComponent(location.pathname.split('/').pop());
-const ALL=RUN==='all';
-const TABS=(ALL?['progress']:['report','notes','conversation','progress','audit','original']).map(k=>[k,_t('view.tabs.'+k)]);
-let D=null,P=null,filter=null;
+const TABS=['report','notes','conversation','audit','original'].map(k=>[k,_t('view.tabs.'+k)]);
+let D=null,filter=null;
 // Back always goes to the main page; switching tabs does not add browser history
 document.addEventListener('click',e=>{const a=e.target.closest('#tabs a');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));show()});
 
 function exportFor(tab){
   const f=D?.files||{};
   return {report:[f['visual report'],_t('view.export.report')],notes:[f['essay notes'],_t('view.export.notes')],
-   conversation:[f['conversation'],_t('view.export.conversation')],progress:['/files/progress.xlsx',_t('view.export.progress')],
+   conversation:[f['conversation'],_t('view.export.conversation')],
    audit:[f['audit log'],_t('view.export.audit')],original:[f['package'],f['package']?_t('view.export.original'):_t('view.export.originalLater')]}[tab]||[null,_t('view.export')];
 }
 function current(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:TABS[0][0]}
@@ -142,8 +143,7 @@ function show(){clearTimeout(play);play=null;
   const [url,label]=exportFor(tab),ex=$('#export');
   ex.textContent=label;ex.setAttribute('aria-disabled',url?'false':'true');
   if(url){ex.href=url;ex.setAttribute('download','')}else ex.removeAttribute('href');
-  if(tab==='progress'&&P&&!P.rows.length){ex.setAttribute('aria-disabled','true')}
-  ({report,notes,conversation,progress,audit,original})[tab]();
+  ({report,notes,conversation,audit,original})[tab]();
 }
 const notReady=t=>`<div class="card empty">${t}</div>`;
 // ---------- tabs ----------
@@ -159,14 +159,19 @@ function notes(){
   const n=D.notes;if(!n){$('#main').innerHTML=notReady(_t('view.notReady.notes'));return}
   let k=0;const list=[];
   const body=n.paragraphs.map(p=>'<p>'+p.map(s=>{if(!s.dim)return esc(s.text);k++;list.push({k,...s});
-    return `<mark style="background:${D.colours[s.dim]}40;box-shadow:inset 0 -2px ${D.colours[s.dim]}">${esc(s.text)}</mark><sup style="color:${D.colours[s.dim]}">${k}</sup>`}).join('')+'</p>').join('');
-  const side=list.map(c=>`<div class="cm"><b><i style="background:${D.colours[c.dim]}"></i>${c.k}, ${esc(D.labels[c.dim])}</b><br>${esc(c.comment)}</div>`).join('')+
-    (n.unplaced.length?`<h3>${esc(_t('view.notes.unplaced'))}</h3>`+n.unplaced.map(c=>`<div class="cm"><b><i style="background:${D.colours[c.dim]}"></i>${esc(D.labels[c.dim])}</b>: “${esc(c.quote)}”<br>${esc(c.comment)}</div>`).join(''):'');
+    return `<mark data-k="${k}" style="background:${D.colours[s.dim]}40;box-shadow:inset 0 -2px ${D.colours[s.dim]}">${esc(s.text)}</mark><sup style="color:${D.colours[s.dim]}">${k}</sup>`}).join('')+'</p>').join('');
+  const side=list.map(c=>`<div class="cm" data-k="${c.k}" style="--c:${D.colours[c.dim]}"><b>${c.k} ${esc(D.labels[c.dim])}</b><br>${esc(c.comment)}</div>`).join('')+
+    (n.unplaced.length?`<h3>${esc(_t('view.notes.unplaced'))}</h3>`+n.unplaced.map(c=>`<div class="cm" style="--c:${D.colours[c.dim]}"><b>${esc(D.labels[c.dim])}</b>: “${esc(c.quote)}”<br>${esc(c.comment)}</div>`).join(''):'');
   const a=D.values.assessments||{};
   $('#main').innerHTML=`<div class="card"><div class="legend">${D.dims.map(d=>`<span style="background:${D.colours[d]}">${esc(D.labels[d])}</span>`).join('')}</div>
    <div class="notes"><div class="essay">${body}</div><div>${side||`<p class="sub">${esc(_t('view.notes.none'))}</p>`}</div></div></div>
    <div class="card scroll"><table><thead><tr><th>${esc(_t('view.notes.dimension'))}</th><th class="n">${esc(_t('view.notes.openingBand'))}</th><th>${esc(_t('view.notes.why'))}</th></tr></thead><tbody>
    ${D.dims.map(d=>`<tr><td>${esc(D.labels[d])}</td><td class="n">${esc(a[d]?.score)}</td><td>${esc(a[d]?.band_justification)}</td></tr>`).join('')}</tbody></table></div>`;
+  // each correction stands at the height of its words; when several fall on one line, the next ones move down
+  const box=$('.notes'),side2=box.lastElementChild,put=()=>{if(!box.isConnected)return;let end=side2.getBoundingClientRect().top;
+    side2.querySelectorAll('.cm[data-k]').forEach(c=>{const m=box.querySelector(`mark[data-k="${c.dataset.k}"]`).getClientRects()[0],gap=Math.max(0,m.top-end);
+      c.style.marginTop=gap+'px';end+=gap+c.offsetHeight+8})};
+  put();document.fonts?.ready.then(put);new ResizeObserver(put).observe(box.firstElementChild);
 }
 const SEATS={master_teacher:[50,11],content:[83,25],language:[83,75],human_review:[50,89],organisation:[17,75],communicative:[17,25]};
 const AV={master_teacher:['','#6A4FB3',_t('agents.master_teacher')],human_review:['','#C8102E',_t('agents.human_review')]};
@@ -234,43 +239,6 @@ function conversation(){
   document.querySelectorAll('.tr .turn').forEach(e=>e.onclick=()=>{stop();go(+e.dataset.i);$('#stage').scrollIntoView({behavior:'smooth',block:'center'})});
   go(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#pp').click();
 }
-let klass=null; // class on show in Progress
-function progress(){
-  if(!P){$('#main').innerHTML=notReady(_t('view.loading'));return}
-  if(!P.rows.length){$('#main').innerHTML=notReady(_t('view.notReady.progress'));return}
-  const c=P.columns,ix=n=>c.indexOf(n),me=D?.values?.student_id;
-  const gi=ix('Grade (1-6)'),si=ix('Student ID'),mi=ix('Month'),ci=ix('Class'),ei=ix('Exam'),di=ix('Exam date'),coded=['Teacher decision','Weights','Rounding'].map(ix);
-  const all=P.rows.filter(r=>r[si]!=null),cls=r=>String(r[ci]??''),names=[...new Set(all.map(cls))].sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b,undefined,{numeric:true}));
-  if(!names.includes(klass)){const own=D&&all.find(r=>r[ix('Run ID')]===RUN);klass=own?cls(own):names[0]}
-  const rows=all.filter(r=>cls(r)===klass);
-  // one step on the axis per exam, in date order; essays without an exam: per month
-  const colOf=r=>klass?JSON.stringify([r[di]||'',r[ei]||'']):JSON.stringify([r[mi]||'','']);
-  const cols=[...new Set(rows.map(colOf))].sort().map(k=>({k,date:JSON.parse(k)[0],title:JSON.parse(k)[1]}));
-  const order=['Class','Exam','Exam date'],show=c.map((h,i)=>i).sort((a,b)=>(order.includes(c[b])-order.includes(c[a]))||a-b).filter(i=>klass||!order.includes(c[i]));
-  $('#main').innerHTML=`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between"><h2>${esc(klass?_t('view.progress.titleClass',{class:klass}):_t('view.progress.title'))}</h2>
-   ${names.length>1?`<label class="sub">${esc(_t('exam.class'))} <select id="klass">${names.map(n=>`<option value="${esc(n)}" ${n===klass?'selected':''}>${esc(n||_t('exam.earlier'))}</option>`).join('')}</select></label>`:''}</div>
-   <div class="sub">${esc(me?_t('view.progress.introOne',{student:me}):_t('view.progress.intro'))}${klass?' '+esc(_t('view.progress.average')):''}</div><div class="fig"><svg id="chart" role="img" aria-label="${esc(_t('view.progress.chart'))}"></svg></div></div>
-  <div class="card scroll"><table><thead><tr>${show.map(i=>`<th class="${/\/|%|Grade|Words|Re-g|^(Content|Communicative|Organisation|Language)/.test(c[i])?'n':''}">${esc(I18N.server(c[i]))}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(r=>`<tr style="${String(r[si])===me?'font-weight:700':''}">${show.map(i=>`<td class="${typeof r[i]==='number'?'n':''}"${/^\d{4}-\d\d/.test(r[i])?' style="white-space:nowrap"':''}>${esc(i===gi?g1(r[i]):coded.includes(i)?I18N.server(r[i]):r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  $('#klass')?.addEventListener('change',e=>{klass=e.target.value;progress();$('#klass').focus()});
-  const s=$('#chart'),studs=[...new Set(rows.map(r=>String(r[si])))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  const grade=(st,k)=>{const r=rows.filter(r=>String(r[si])===st&&colOf(r)===k).pop();return r?+r[gi]:null}; // approved last counts
-  const avg=cols.map(o=>{const g=studs.map(st=>grade(st,o.k)).filter(x=>x!=null);return g.length?g.reduce((a,b)=>a+b,0)/g.length:null});
-  const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=36,R=60,T=12,B=klass?44:28,x=i=>L+(cols.length<2?(W-L-R)/2:i*(W-L-R)/(cols.length-1)),y=g=>T+(6-g)*(H-T-B)/5;
-    let h='';for(let g=1;g<=6;g++)h+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" opacity=".12"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${g}</text>`;
-    h+=`<line x1="${L}" x2="${W-R}" y1="${y(4)}" y2="${y(4)}" stroke="#d7263d" stroke-dasharray="4 4" opacity=".6"/>`;
-    const room=(W-L-R)/Math.max(1,cols.length-1),every=Math.max(1,Math.ceil(84/room)),chars=Math.max(8,Math.floor(Math.min(room*every,240)/7));
-    cols.forEach((o,i)=>{if(i%every)return;const at=i===0&&cols.length>1?'start':'middle',px=i===0&&cols.length>1?L:x(i);h+=(o.title?`<text x="${px}" y="${H-24}" text-anchor="${at}" font-size="12" fill="currentColor">${esc(cut(o.title,chars))}<title>${esc(o.title)}</title></text>`:'')+`<text x="${px}" y="${H-8}" text-anchor="${at}" font-size="12" fill="currentColor" opacity=".6">${esc(o.date)}</text>`});
-    const line=(pts,a)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" ${a}/>`;
-    const hot=st=>me?st===me:studs.length<=6; // a whole class stays light grey, so the average is readable
-    studs.forEach(st=>{const pts=cols.map((o,i)=>{const g=grade(st,o.k);return g==null?null:[x(i),y(g)]}).filter(Boolean),hl=hot(st);
-      h+=line(pts,`stroke="currentColor" stroke-width="${hl?2.5:1.5}" opacity="${hl?.85:.25}"`)+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${hl?4.5:3}" fill="currentColor" opacity="${hl?.85:.25}"><title>${esc(st)}</title></circle>`).join('');
-      const last=pts[pts.length-1];if(hl&&last)h+=`<text x="${last[0]+9}" y="${last[1]+4}" font-size="12" font-weight="700" fill="currentColor">${esc(cut(st,8))}</text>`});
-    if(klass&&studs.length>1){const pts=avg.map((g,i)=>g==null?null:[x(i),y(g)]).filter(Boolean);h+=line(pts,'stroke="#2340B8" stroke-width="3" stroke-dasharray="8 5"')+pts.map(p=>`<rect x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" fill="#2340B8"/>`).join('')}
-    s.innerHTML=h};
-  new ResizeObserver(draw).observe(s);
-}
 const NODES=[['intake',0,1],['content',1,0],['communicative',1,1],['organisation',1,2],['language',1,3],['roundtable',2,1.5],['essay_notes',3,0.6],['master_teacher',3,2.2],['visualization',4,2.2],['human_review',5,1.5],['excel_writer',6,1.5],['packager',7,1.5]];
 const EDGES=[['intake','content'],['intake','communicative'],['intake','organisation'],['intake','language'],['content','roundtable'],['communicative','roundtable'],['organisation','roundtable'],['language','roundtable'],['roundtable','essay_notes'],['roundtable','master_teacher'],['master_teacher','visualization'],['essay_notes','human_review'],['visualization','human_review'],['human_review','excel_writer'],['excel_writer','packager']];
 // the four examiners are named after the parts of the run's own key
@@ -319,15 +287,13 @@ function original(){
 }
 // ---------- load ----------
 async function load(){
-  if(!ALL){const r=await fetch(`/api/runs/${encodeURIComponent(RUN)}/detail`);if(!r.ok){$('#title').textContent=_t('view.notFound');$('#crumbCur').textContent=_t('view.notFound');$('#main').innerHTML=notReady(_t('view.notFoundText'));return}D=await r.json()}
-  P=await (await fetch('/api/progress')).json();
-  if(ALL){$('#title').textContent=_t('view.allTitle');$('#crumbCur').textContent=_t('common.navProgress');document.title=`${_t('common.navProgress')} – ${_t('common.product')}`}
-  else{const v=D.values,p=v.proposal,dec=v.decision&&v.decision.action!=='reject'?v.decision:null;
+  const r=await fetch(`/api/runs/${encodeURIComponent(RUN)}/detail`);if(!r.ok){$('#title').textContent=_t('view.notFound');$('#crumbCur').textContent=_t('view.notFound');$('#main').innerHTML=notReady(_t('view.notFoundText'));return}D=await r.json();
+  const v=D.values,p=v.proposal,dec=v.decision&&v.decision.action!=='reject'?v.decision:null;
     const t=String(D.run.topic||'').replace(/\s+/g,' '),q=t.match(/[^.?!]*\?/);$('#title').textContent=D.run.student_id;$('#crumbCur').textContent=D.run.student_id;$('#title').title=t;$('#topicline').textContent=(q?q[0]:t).trim();document.title=`${D.run.student_id} – ${_t('common.product')}`;
     const S=D.run.status,ST=_t(S==='error'?'common.stopped':`view.status.${['waiting','done'].includes(S)?S:'run'}`);
     const eq=D.key?D.key.equal_weights!==false:true;
     const grade=dec?_t('view.finalGrade',{grade:g1(dec.final_grade),points:esc(pointsOf(dec.final_total,dec.final_percent,eq))}):p?_t('view.proposedGrade',{grade:g1(p.grade),points:esc(pointsOf(p.total,p.percent,eq))}):_t('view.noGrade');
-    $('#subtitle').innerHTML=`${ST}. ${(v.round||1)>1?_t('view.inRound',{grade,round:esc(v.round)}):grade}.`}
+    $('#subtitle').innerHTML=`${ST}. ${(v.round||1)>1?_t('view.inRound',{grade,round:esc(v.round)}):grade}.`;
   show();
 }
 window.addEventListener('hashchange',show);

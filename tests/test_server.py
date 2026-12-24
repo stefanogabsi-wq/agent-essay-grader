@@ -41,7 +41,7 @@ class ServerTest(unittest.TestCase):
         self.c = TestClient(office_server.app, base_url="http://localhost")
 
     def test_pages(self):
-        for path in ("/", "/settings", "/key", "/office", "/view/all"):
+        for path in ("/", "/settings", "/key", "/office", "/view/x"):
             r = self.c.get(path)
             self.assertEqual(r.status_code, 200, path)
             self.assertIn("text/html", r.headers["content-type"])

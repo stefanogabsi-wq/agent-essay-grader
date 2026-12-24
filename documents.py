@@ -499,16 +499,6 @@ def _draw_class_sheets(wb, header: list) -> None:
         ps.add_chart(ch, f"A{ps.max_row + 3}")
 
 
-def read_progress() -> dict:
-    """Rows of the Grades sheet, for showing progress in the app before exporting the workbook."""
-    path = DATA / "progress.xlsx"
-    if not path.exists():
-        return {"columns": GRADE_COLS, "rows": []}
-    ws = load_workbook(path, read_only=True)["Grades"]
-    rows = list(ws.iter_rows(values_only=True))
-    return {"columns": list(rows[0]), "rows": [list(r) for r in rows[1:]]}
-
-
 # ---------------- final package (.zip) ----------------
 def build_package(run_id: str, student_id: str, essay: str, original_name: str | None) -> Path:
     rd = run_dir(run_id)

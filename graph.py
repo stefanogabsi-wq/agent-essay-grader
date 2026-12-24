@@ -174,7 +174,8 @@ async def roundtable(state: GradingState) -> dict:
     async def add(turn: dict, to: str | None = None) -> None:
         turn = {"round": rnd, **turn}
         turns.append(turn)
-        await llm.say(turn["speaker"], turn["comment"], to=to, phase=turn["phase"])
+        await llm.say(turn["speaker"], turn["comment"], to=to, phase=turn["phase"],
+                      score=turn.get("revised_score"))
 
     if rnd == 1:  # presentations: each professional states its band and why
         for d in DIMENSIONS:

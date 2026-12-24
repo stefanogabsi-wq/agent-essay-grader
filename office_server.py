@@ -2,7 +2,7 @@
 
     uv run office_server.py         (or: uvicorn office_server:app --port 8000)
     http://localhost:8000          teacher page (upload, approve, downloads)
-    http://localhost:8000/office   pixel-art agent office (WebSocket /ws/office)
+    http://localhost:8000/office   the examiners at work, as a board game (WebSocket /ws/office)
     http://localhost:8000/view/<id> one run: report, notes, conversation, progress, audit map + log
     http://localhost:8000/settings AI provider, model and key
     http://localhost:8000/key      the marking key (parts, bands, weights, rounding)
@@ -13,6 +13,7 @@ import asyncio
 import os
 import io
 import json
+import mimetypes
 import re
 import shutil
 import time
@@ -39,6 +40,7 @@ from graph import AGENTS, build_graph
 from rubric import COLOURS, DIMENSIONS, length_problem, word_count, word_range
 
 HERE = Path(__file__).parent
+mimetypes.add_type("text/javascript", ".js")  # some Windows computers say text/plain, and browsers then refuse the script
 IDLE_AFTER = 5.0  # seconds without an event -> idle
 RUNS_FILE = DATA / "runs.json"
 
@@ -76,6 +78,8 @@ clients: set[WebSocket] = set()
 open_nodes: dict[str, set] = {}      # run_id -> nodes currently running
 borrowed: dict[str, set] = {}        # run_id -> agents made busy by another node (round table)
 last_done: dict[str, str] = {}       # run_id -> last node that finished (handoff source)
+tasks: dict[str, asyncio.Task] = {}  # run_id -> its marking, so that the teacher can stop it
+tables: dict[str, dict] = {}         # run_id -> {part: band} as last said at the table, for an office opened in the middle
 
 
 # ---------------- broadcasting ----------------
@@ -124,16 +128,18 @@ async def handoff(src: str, dst: str, run_id: str) -> None:
         await broadcast({"type": "handoff", "from": src, "to": dst, "run_id": run_id, "ts": time.time(), "line": line})
 
 
-async def say(run_id: str, agent: str, text: str, to: str | None, phase: str) -> None:
-    """A spoken line at the round table: shown live as a speech bubble in the office."""
+async def say(run_id: str, agent: str, text: str, to: str | None, phase: str, score: int | None = None) -> None:
+    """A spoken line at the round table, shown live in the office. score = the band the examiner now gives."""
     if agent not in agents:
         return
+    if score is not None:
+        tables.setdefault(run_id, {})[agent] = score
     a = agents[agent]
     a.update(state="working", task=f"{phase or 'speaking'} at the round table", ts=time.time(), run_id=run_id, where="table")
     line = f"{time.strftime('%H:%M:%S')} {a['name']:<14} says    {text[:90]}" + ("…" if len(text) > 90 else "")
     log.append(line)
-    await broadcast({"type": "say", "agent": agent, "to": to, "text": text, "phase": phase, "run_id": run_id,
-                     "ts": time.time(), "line": line})
+    await broadcast({"type": "say", "agent": agent, "to": to, "text": text, "phase": phase, "score": score,
+                     "run_id": run_id, "ts": time.time(), "line": line})
 
 
 def save_runs() -> None:
@@ -189,7 +195,7 @@ async def on_event(ev: dict, run_id: str) -> None:
         if d.get("agent") != meta.get("langgraph_node"):
             borrowed.setdefault(run_id, set()).add(d.get("agent"))
         trace(run_id, "said", d.get("agent"), text=d.get("text"), to=d.get("to"), phase=d.get("phase"))
-        await say(run_id, d.get("agent"), d.get("text", ""), d.get("to"), d.get("phase", ""))
+        await say(run_id, d.get("agent"), d.get("text", ""), d.get("to"), d.get("phase", ""), d.get("score"))
     elif kind == "on_custom_event" and name == "agent_action":
         d = ev["data"]
         trace(run_id, "action", d.get("agent"), action=d.get("action"), path=d.get("path"), node=meta.get("langgraph_node"))
@@ -203,13 +209,33 @@ async def on_event(ev: dict, run_id: str) -> None:
                 await run_update(run_id, round=out["round"])
         for b in borrowed.pop(run_id, set()) if name == "roundtable" else ():
             await set_agent(b, "done", "debate finished", run_id)
-        await set_agent(name, "done", "finished", run_id)
+        found = len(out["assessments"][name]["errors"]) if name in DIMENSIONS and isinstance(out, dict) else None
+        await set_agent(name, "done", "finished", run_id, None if found is None else {"found": found})
 
 
 def plain_error(e: Exception) -> str:
     """Error text for the teacher: AI provider errors in plain English, everything else as it is."""
     provider_error = getattr(e, "status_code", None) is not None or type(e).__name__ in ("APIConnectionError", "APITimeoutError")
     return providers.explain_error(e) if provider_error else str(e)
+
+
+def start(run_id: str, inp) -> None:
+    t = tasks[run_id] = asyncio.create_task(drive(run_id, inp))
+    t.add_done_callback(lambda t: tasks.pop(run_id) if tasks.get(run_id) is t else None)
+
+
+async def stop(run_id: str) -> None:
+    """Stop the marking of an essay that is about to be deleted. After an approval its files and its Excel row
+    are being written: that takes seconds and is never interrupted."""
+    r, t = runs.get(run_id), tasks.get(run_id)
+    if not r or r.get("status") not in BUSY or r.get("approved") or not t:
+        return
+    t.cancel()
+    await asyncio.wait([t])
+    for d in (open_nodes, borrowed, last_done):
+        d.pop(run_id, None)
+    if r.get("status") in BUSY:  # if the deleting fails, the essay can be continued or deleted again
+        r.update(status="error", error="The marking was stopped")
 
 
 async def drive(run_id: str, inp) -> None:
@@ -228,6 +254,7 @@ async def drive(run_id: str, inp) -> None:
                              round=payload.get("round", 1), key=run_key_info(st.values))
         elif not st.next:
             await run_update(run_id, status="done", pending=None, files=files_for(run_id, st.values),
+                             proposed={d: st.values["proposal"][d] for d in DIMENSIONS},
                              decision=st.values.get("decision"), key=run_key_info(st.values),
                              rationale=(st.values.get("proposal") or {}).get("rationale", ""))
     except Exception as e:  # mark whatever was running as failed
@@ -316,6 +343,8 @@ async def only_this_app(request: Request, call_next):
         resp = JSONResponse({"detail": api_settings.WRONG_ORIGIN}, 403)
     else:
         resp = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache"  # ask again each time: an updated app never runs old scripts
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"  # no other site can put the desk in a hidden frame
     resp.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
@@ -457,7 +486,7 @@ async def submit(topic: str = Form(""), student_id: str = Form(...), essay: str 
     save_runs()
     inp = {"run_id": run_id, "student_id": student_id.strip(), "topic": topic.strip(), "essay": essay,
            "original_name": original_name, "language": inp_lang, "key": key}
-    asyncio.create_task(drive(run_id, inp))
+    start(run_id, inp)
     return runs[run_id]
 
 
@@ -550,9 +579,14 @@ async def move_run(run_id: str, body: dict):
 
 @app.delete("/api/runs/{run_id}")
 async def delete_run(run_id: str):
-    """Remove an essay for good: its grade row, files, package, saved steps and list entry."""
+    """Remove an essay for good: its grade row, files, package, saved steps and list entry. A running marking is stopped."""
+    await stop(run_id)
     r = settled(run_id)
-    in_excel(docs.change_progress_rows, remove=(run_id,))  # first: if Excel has the file open, nothing is deleted
+    try:
+        in_excel(docs.change_progress_rows, remove=(run_id,))  # first: if Excel has the file open, nothing is deleted
+    except HTTPException:
+        await run_update(run_id)  # the pages show it as stopped, if it was
+        raise
     try:
         folder = DATA / "runs" / run_id
         if folder.exists():
@@ -561,8 +595,10 @@ async def delete_run(run_id: str):
         if package:
             (DATA / "packages" / package).unlink(missing_ok=True)
     except OSError:  # Windows: a file is open in Word; the essay stays in the list so this can be repeated
+        await run_update(run_id)
         raise HTTPException(409, "A file of this essay is open in another program. Close it, then delete again.")
     runs.pop(run_id, None)
+    tables.pop(run_id, None)
     save_runs()
     log.clear()  # its lines can hold words from the essay
     await graph.checkpointer.adelete_thread(run_id)
@@ -601,7 +637,7 @@ async def resume(run_id: str, value) -> dict:
     if action == "reject":  # the teacher walks to the table and gives the feedback
         await say(run_id, "human_review", str(value.get("feedback", "")), "master_teacher", "feedback")
     await set_agent("human_review", "working", "teacher replied", run_id)
-    asyncio.create_task(drive(run_id, Command(resume=value)))
+    start(run_id, Command(resume=value))
     return {"ok": True}
 
 
@@ -622,7 +658,7 @@ async def retry(run_id: str):
     if r.get("status") != "error":  # pressed twice
         raise HTTPException(409, "This run has not stopped")
     await run_update(run_id, status="resuming", error=None)
-    asyncio.create_task(drive(run_id, None))
+    start(run_id, None)
     return {"ok": True}
 
 
@@ -702,11 +738,6 @@ async def run_detail(run_id: str):
             "trace": tr, "checks": audit_checks(values, tr) if values else [], "files": files_for(run_id, values)}
 
 
-@app.get("/api/progress")
-async def progress():
-    return docs.read_progress()
-
-
 @app.get("/view/{run_id}", response_class=HTMLResponse)
 async def view(run_id: str):
     return page("view.html")
@@ -751,7 +782,7 @@ async def ws_office(ws: WebSocket):
     for a in DIMENSIONS:  # names follow the active marking key
         agents[a]["name"] = display_name(a)
     await ws.send_json({"type": "snapshot", "agents": list(agents.values()), "log": list(log),
-                        "supervisor": "master_teacher", "runs": list(runs.values())})
+                        "supervisor": "master_teacher", "runs": list(runs.values()), "tables": tables})
     try:
         while True:
             msg = await ws.receive_json()

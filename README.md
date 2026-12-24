@@ -6,7 +6,7 @@ Four AI examiners mark a student essay against your marking key, one per part of
 
 The app is free and runs on your own computer. To mark real essays it needs an AI provider, which you choose and pay directly: Anthropic (Claude), OpenAI (GPT), Google (Gemini), Mistral or Microsoft Azure OpenAI. Without a key it runs in **demo mode**, with made-up scores, no AI and no cost.
 
-![The agent office: the Master Teacher chairs while the examiners argue at the round table](docs/images/office.png)
+![The agent office: the examiners are playing pieces at a board and push their markers along the bands 0 to 5](docs/images/office.png)
 
 ![The marking desk: classes and exams on the left, the proposed grade and one row per part of the key](docs/images/desk.png)
 
@@ -65,11 +65,11 @@ With Microsoft Azure OpenAI, your school's IT team gives you the key and three o
 
 1. **New exam** (the app is usually at http://localhost:8000): enter the class, a title, the date and the topic once, and choose the marking key. The exam appears under its class on the left.
 2. **Add an essay**: open the exam, upload the essay as a Word file (`.docx`; type up handwritten essays first), type a student ID, and choose the language of the feedback (it can differ from the language of the essay). Every essay of an exam gets the same topic and the same key.
-3. **The agent office** is at the top of the marking desk: watch the examiners work at their desks, then debate at the round table. When they agree, a yellow **!** appears: click it to open the essay. **Open full screen** shows the office on its own page.
+3. **The agent office** is at the top of the marking desk: the examiners are playing pieces at a board. They read the essay, push their markers along the bands 0 to 5, and discuss. When the table waits for you, click **Look and decide** to open the essay. A band you change turns red. **Open full screen** shows the office on its own page.
 4. On the essay's sheet: the proposed grade is circled in red, with one row per part of the key. Open **Look closer before you decide** to read the report, notes, debate, audit log or original essay, then **Approve**, **Change scores**, or **Send back with feedback** (the table debates again with your comments).
 5. After approval, the grade is added to `progress.xlsx` and the essay, the notes, the report and the debate are packed into one zip in `packages`. Both are in **Documents**, in **Agent Essay Grader**.
 
-Open an exam to see its **grade list** with the class average. **Progress** shows each class from exam to exam. At the bottom of an essay you can **move** it to another exam or **delete** it. Deleting also removes its files and its grade from the Excel file, and cannot be undone. If a student has two essays in one exam, the grade you approve last counts.
+Open an exam to see its **grade list** with the class average. The Excel file shows each class from exam to exam. At the bottom of an essay you can **move** it to another exam or **delete** it. Deleting also removes its files and its grade from the Excel file, and cannot be undone. If a student has two essays in one exam, the grade you approve last counts.
 
 If the topic says how long the essay must be (for example "Write 140 - 190 words"), the app does not accept essays below the minimum. Write the length as a range, for example "180 - 250 words". Other wordings may not be recognised.
 
@@ -153,6 +153,7 @@ Every run is saved in `checkpoints.sqlite`, so an essay waiting for your decisio
 | `documents.py` | The Word, HTML, Excel and zip files |
 | `office_server.py` | The web server |
 | `index.html`, `office.html`, `view.html`, `settings.html`, `key.html`, `static/i18n/` | The pages and their translations |
+| `static/office/` | The board game of the agent office. It uses [three.js](https://threejs.org) (MIT) and the fonts Young Serif and Alegreya Sans (SIL Open Font License); their licences are in the folder |
 | `packaging/` | The launcher, and the build of the double-click apps (not offered for download at the moment) ([notes for maintainers](packaging/README.md)) |
 
 ## Licence

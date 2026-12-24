@@ -171,12 +171,12 @@ async def record_action(agent: str, action: str, path) -> None:
         pass
 
 
-async def say(agent: str, text: str, to: str | None = None, phase: str = "") -> None:
-    """A spoken turn at the round table: the office shows it as a speech bubble, live."""
+async def say(agent: str, text: str, to: str | None = None, phase: str = "", score: int | None = None) -> None:
+    """A spoken turn at the round table: the office shows it live. score = the band the examiner now gives."""
     try:
         from langchain_core.callbacks.manager import adispatch_custom_event
 
-        await adispatch_custom_event("agent_said", {"agent": agent, "text": text, "to": to, "phase": phase})
+        await adispatch_custom_event("agent_said", {"agent": agent, "text": text, "to": to, "phase": phase, "score": score})
         await asyncio.sleep(0.8 if demo_mode() else 0.3)  # let the office show the bubble
     except Exception:
         pass
